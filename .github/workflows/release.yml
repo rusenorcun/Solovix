@@ -75,6 +75,18 @@ jobs:
           name: winget-manifests
           path: packaging/winget/out/manifests
 
+      - name: Build the npm package (not published)
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          ./tools/npm/build-npm.ps1 -Version $version -ZipPath output/terminal/solovix-terminal-win-x64.zip
+
+      - name: Keep the npm package as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-package
+          path: output/npm/*.tgz
+
       - name: Release notes from CHANGELOG
         shell: pwsh
         run: |

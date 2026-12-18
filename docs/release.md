@@ -57,6 +57,18 @@ Sürüm yayınlandıktan sonra winget-pkgs'e gönderme adımları (elle; bu depo
 
 Kabulden sonra `winget install solovix` çalışır; `winget upgrade` yeni sürümü Programlar ve Özellikler'deki `DisplayVersion` ile tanır.
 
+### npm
+
+Sürüm iş akışı `solovix-<sürüm>.tgz` paketini `npm-package` artifact'ı olarak saklar; hiçbir şey yayınlamaz. Paket, terminal zip'indeki `solovix.exe` ve `solovix-daemon.exe`'yi içerir, kurulumda betik çalıştırmaz ve yalnızca `win32`/`x64`'te kurulur.
+. Paketi üretin (`-ZipPath` verilmezse Release'teki terminal zip'i indirilir):
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\tools\npm\build-npm.ps1 -Version 1.2.3
+   ```. Yayınlayın (npmjs.com hesabı ve iki adımlı doğrulama gerekir):
+   ```powershell
+   npm login
+   npm publish .\output\npm\solovix-1.2.3.tgz
+   ```
+
 ---
 
 ## English
@@ -111,3 +123,15 @@ Submitting to winget-pkgs after a release (by hand; this repository never submit
 4. For later releases `wingetcreate` works too: `powershell -ExecutionPolicy Bypass -File .\tools\winget\update-manifest.ps1 -Version 1.2.4 -UseWingetCreate` (does not submit; run `wingetcreate submit` yourself to send it).
 
 Once accepted, `winget install solovix` works and `winget upgrade` detects new versions by the Programs and Features `DisplayVersion`.
+
+### npm
+
+The release workflow keeps `solovix-<version>.tgz` as the `npm-package` artifact; it publishes nothing. The package holds `solovix.exe` and `solovix-daemon.exe` from the terminal zip, runs no install scripts and installs on `win32`/`x64` only.
+. Build it (without `-ZipPath` the release's terminal zip is downloaded):
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\tools\npm\build-npm.ps1 -Version 1.2.3
+   ```. Publish it (needs an npmjs.com account with two-factor authentication):
+   ```powershell
+   npm login
+   npm publish .\output\npm\solovix-1.2.3.tgz
+   ```

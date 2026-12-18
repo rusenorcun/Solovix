@@ -69,7 +69,7 @@ The daemon and the CLI are NativeAOT: one native exe each, no .NET runtime neede
 - **Web installer** `Solovix-Setup.exe` (~21 MB, needs no .NET): checks for the .NET 11 Desktop Runtime and, with your OK, downloads it from Microsoft, verifies its signature and installs it before opening the wizard.
 - **Offline installer** `Solovix-Setup-Offline.exe` (~81 MB) carrying the .NET 11 Desktop Runtime.
 - Install types: GUI + Terminal / GUI only / Terminal only, with "Start with Windows" and "Add to PATH" (both on by default).
-- **Start before sign-in**: "Start with Windows" also adds a boot task that runs the daemon as your account before anyone signs in (Wake-on-LAN, headless use), without storing a password. The app opens in the tray at sign-in and connects to it; signing out does not stop it. Settings has "Also run before sign-in"; `solovix autostart on --sign-in-only` leaves it out.
+- **Start before sign-in**: "Start with Windows" also adds a boot task that runs the daemon as your account before anyone signs in (Wake-on-LAN, headless use), without storing a password. The app opens in the tray at sign-in and connects to it; signing out does not stop it. Settings has "Run before sign-in"; `solovix autostart on --sign-in-only` leaves it out.
 - **Silent install** for scripts and winget: `/quiet`, `/type=full|gui|terminal`, `/dir=...`, `/noautostart`, `/nopath`, `/nodesktop`, `/nostartmenu`, `/launch`, `/installruntime`; MSI-style exit codes and `%TEMP%\Solovix-Setup.log`.
 - **Terminal-only package** `solovix-terminal-win-x64.zip` (no admin, no .NET needed), portable build and standalone uninstaller.
 - **winget manifests** in `packaging/winget/` (`winget install solovix` once published).

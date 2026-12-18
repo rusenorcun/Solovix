@@ -60,6 +60,12 @@ A native Windows 11 desktop router and VRAM coordinator that unifies multiple lo
 winget install solovix
 ```
 
+**npm** (yalnızca terminal: `solovix` komutu, terminal arayüzü ve arka plan servisi; .NET gerekmez):
+
+```powershell
+npm install -g solovix
+```
+
 **Sessiz kurulum** (betikler, dağıtım araçları): `/quiet` hiç pencere açmaz, `/silent` yalnızca ilerlemeyi gösterir. Seçenekler: `/type=full|gui|terminal`, `/dir="C:\Yol"`, `/noautostart`, `/nopath`, `/nodesktop`, `/nostartmenu`, `/launch`. Sessiz modda .NET runtime eksikse kurulum 704 koduyla durur; indirilip kurulmasına izin vermek için `/installruntime` ekleyin. Kayıt: `%TEMP%\Solovix-Setup.log`.
 
 ```powershell
@@ -177,6 +183,12 @@ Files on the [Releases](../../releases) page:
 
 ```powershell
 winget install solovix
+```
+
+**npm** (terminal only: the `solovix` command, terminal UI and background service; no .NET needed):
+
+```powershell
+npm install -g solovix
 ```
 
 **Silent install** (scripts, deployment tools): `/quiet` shows no window, `/silent` shows progress only. Options: `/type=full|gui|terminal`, `/dir="C:\Path"`, `/noautostart`, `/nopath`, `/nodesktop`, `/nostartmenu`, `/launch`. When silent and the .NET runtime is missing, setup stops with exit code 704; add `/installruntime` to let it download and install it. Log: `%TEMP%\Solovix-Setup.log`.
