@@ -172,7 +172,10 @@ public sealed class TestEngines : IAsyncDisposable
         return port;
     }
 
-    /// <summary>A free port low enough that the takeover's hidden port (+10000) is still a valid port.</summary>
+    /// <summary>
+    /// A free port low enough that the takeover's hidden port (+10000) is still a valid port. The test
+    /// takeover uses +100, and the next one when that is busy, so those two must be free as well.
+    /// </summary>
     public static int FreePort()
     {
         while (true)
@@ -181,7 +184,22 @@ public sealed class TestEngines : IAsyncDisposable
             l.Start();
             var port = ((IPEndPoint)l.LocalEndpoint).Port;
             l.Stop();
-            if (port <= 55000) return port;
+            if (port <= 55000 && CanBind(port + 100) && CanBind(port + 101)) return port;
+        }
+    }
+
+    private static bool CanBind(int port)
+    {
+        try
+        {
+            var l = new TcpListener(IPAddress.Loopback, port);
+            l.Start();
+            l.Stop();
+            return true;
+        }
+        catch (SocketException)
+        {
+            return false;
         }
     }
 
