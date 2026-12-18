@@ -29,7 +29,8 @@ public partial class DashboardView : System.Windows.Controls.UserControl
         System.Windows.Media.Brush ResidencyBg,
         Visibility CanPark,
         Visibility CanLoad,
-        string UnloadLabel);
+        string UnloadLabel,
+        Visibility CanUnload);
 
     private readonly DaemonConnection _daemon;
     private bool _suppressGamingEvent;
@@ -177,8 +178,27 @@ public partial class DashboardView : System.Windows.Controls.UserControl
                     ? Visibility.Visible
                     : Visibility.Collapsed,
                 CanLoad: isRam ? Visibility.Visible : Visibility.Collapsed,
-                UnloadLabel: isRam ? loc["UnloadFromRamBtn"] : loc["UnloadBtn"]);
+                UnloadLabel: isRam ? loc["UnloadFromRamBtn"] : loc["UnloadBtn"],
+                CanUnload: Visibility.Visible);
         }).ToList();
+
+        // Engines like Ollama list a model only once it has finished loading; until then show the
+        // model of the request in progress here, so the card does not look empty during the load.
+        if (st?.Active is { } loading
+            && !rows.Any(r => string.Equals(r.Model.TargetKey, loading.Target, StringComparison.OrdinalIgnoreCase)))
+        {
+            rows.Insert(0, new LoadedModelRowVm(
+                Model: new LoadedModelDto(loading.Model, loading.Model, loading.Engine, 0, "loading", null, null, loading.Target),
+                ModelName: loading.Model,
+                Subtitle: DisplayText.EngineName(loading.Engine),
+                ResidencyLabel: loc["ResidencyLoading"],
+                ResidencyFg: vramFg,
+                ResidencyBg: vramBg,
+                CanPark: Visibility.Collapsed,
+                CanLoad: Visibility.Collapsed,
+                UnloadLabel: loc["UnloadBtn"],
+                CanUnload: Visibility.Collapsed));
+        }
 
         LoadedModelsControl.ItemsSource = rows;
         EmptyLoadedText.Text = rows.Count == 0 ? loc["NoLoadedModels"] : string.Empty;

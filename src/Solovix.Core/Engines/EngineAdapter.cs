@@ -151,6 +151,15 @@ public sealed class EngineAdapter : IEngineAdapter
                         long? totalSize = m.TryGetProperty("size", out var sz) && sz.TryGetInt64(out var s) ? s : null;
                         long? vramSize = m.TryGetProperty("size_vram", out var vsz) && vsz.TryGetInt64(out var vs) ? vs : null;
 
+                        // Some Ollama versions report less than the file on disk for a loaded model
+                        // (0.40: gemma4:12b, 7.5 GB, as 1.5 GB). A loaded model is never smaller than its file.
+                        var diskSize = backend.Models.FirstOrDefault(x => string.Equals(x.Id, raw, StringComparison.OrdinalIgnoreCase))?.SizeBytes;
+                        if (diskSize is long disk && (totalSize is null || totalSize < disk))
+                        {
+                            if (vramSize > 0 && vramSize >= totalSize) vramSize = disk;
+                            totalSize = disk;
+                        }
+
                         var residency = vramSize is null || vramSize > 0
                             ? ModelResidency.Vram
                             : ModelResidency.RamParked;

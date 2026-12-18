@@ -558,14 +558,8 @@ public sealed class SolovixGatewayServer : IAsyncDisposable
                 ? (long)Math.Max(0, (ticket.StartedAtUtc.Value - ticket.EnqueuedAtUtc).TotalMilliseconds)
                 : 0;
 
-            // Start the engine if it is offline and allowed
-            serviceLease = await _serviceManager.EnsureEngineRunningAsync(backend, manualCfg, ctx.RequestAborted);
-            if (!backend.IsOnline)
-            {
-                backend = await _registry.RefreshBackendModelsAsync(backend, ctx.RequestAborted) ?? backend;
-            }
-
-            // Make room in VRAM (park or unload others)
+            // Make room in VRAM (park or unload others) before starting an offline engine:
+            // Strata loads its model as it starts, so the GPU has to be free by then.
             var currentBackends = await _registry.GetBackendsAsync(ct: ctx.RequestAborted);
             var wasAlreadyLoaded = (await _coordinator.GetAllLoadedModelsAsync(currentBackends, ctx.RequestAborted))
                 .Any(m => string.Equals(m.TargetKey, targetKey, StringComparison.OrdinalIgnoreCase) && m.Residency == ModelResidency.Vram);
@@ -584,6 +578,13 @@ public sealed class SolovixGatewayServer : IAsyncDisposable
                 await WriteErrorAsync(ctx, prep.HttpStatus, prep.ErrorMessage ?? "VRAM/RAM preparation failed.", "memory_guard");
                 Log(prep.HttpStatus, "blocked_memory", prep.ErrorMessage, rawModel, backend.Engine);
                 return;
+            }
+
+            // Start the engine if it is offline and allowed
+            serviceLease = await _serviceManager.EnsureEngineRunningAsync(backend, manualCfg, ctx.RequestAborted);
+            if (!backend.IsOnline)
+            {
+                backend = await _registry.RefreshBackendModelsAsync(backend, ctx.RequestAborted) ?? backend;
             }
 
             // Forward and stream the answer

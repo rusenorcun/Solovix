@@ -3,6 +3,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:Solovix.App.Localization"
              Foreground="{DynamicResource TextPrimaryBrush}">
+    <Grid>
+    <Grid.RowDefinitions>
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
     <ScrollViewer x:Name="RootScroll" VerticalScrollBarVisibility="Auto" Padding="24,20">
         <StackPanel>
             <Grid Margin="0,0,0,16">
@@ -12,16 +17,9 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="{Binding [SettingsTitle], Source={x:Static loc:Loc.Instance}}"
                            FontSize="24" FontWeight="SemiBold" />
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <TextBlock x:Name="SavedBadge" VerticalAlignment="Center" Margin="0,0,12,0"
-                               Foreground="{DynamicResource SuccessBrush}" FontWeight="SemiBold" Visibility="Collapsed"
-                               Text="{Binding [SettingsSaved], Source={x:Static loc:Loc.Instance}}" />
-                    <TextBlock x:Name="InvalidBadge" VerticalAlignment="Center" Margin="0,0,12,0"
-                               Foreground="{DynamicResource DangerBrush}" FontWeight="SemiBold" Visibility="Collapsed"
-                               Text="{Binding [SettingsInvalid], Source={x:Static loc:Loc.Instance}}" />
-                    <Button x:Name="SaveBtn" Style="{StaticResource PrimaryBtnStyle}"
-                            Content="{Binding [SaveSettings], Source={x:Static loc:Loc.Instance}}" Click="Save_Click" />
-                </StackPanel>
+                <TextBlock x:Name="SavedBadge" Grid.Column="1" VerticalAlignment="Center"
+                           Foreground="{DynamicResource SuccessBrush}" FontWeight="SemiBold" Visibility="Collapsed"
+                           Text="{Binding [SettingsSaved], Source={x:Static loc:Loc.Instance}}" />
             </Grid>
 
             <!-- Queue -->
@@ -256,4 +254,26 @@
             </Border>
         </StackPanel>
     </ScrollViewer>
+
+    <!-- Appears once a setting changes -->
+    <Border x:Name="SaveBar" Grid.Row="1" Visibility="Collapsed" Padding="24,12"
+            Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,1,0,0">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="UnsavedText" VerticalAlignment="Center" FontWeight="SemiBold"
+                       Text="{Binding [SettingsUnsaved], Source={x:Static loc:Loc.Instance}}" />
+            <TextBlock x:Name="InvalidBadge" VerticalAlignment="Center" TextWrapping="Wrap"
+                       Foreground="{DynamicResource DangerBrush}" FontWeight="SemiBold" Visibility="Collapsed"
+                       Text="{Binding [SettingsInvalid], Source={x:Static loc:Loc.Instance}}" />
+            <Button Grid.Column="1" Style="{StaticResource SubtleBtnStyle}" Margin="0,0,8,0"
+                    Content="{Binding [DiscardChanges], Source={x:Static loc:Loc.Instance}}" Click="Discard_Click" />
+            <Button x:Name="SaveBtn" Grid.Column="2" Style="{StaticResource PrimaryBtnStyle}"
+                    Content="{Binding [SaveSettings], Source={x:Static loc:Loc.Instance}}" Click="Save_Click" />
+        </Grid>
+    </Border>
+    </Grid>
 </UserControl>

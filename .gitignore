@@ -31,3 +31,7 @@ tools/perf/
 
 # Launch drafts and demo recordings (not part of the repo)
 launch/
+
+
+# Standalone website (pushed separately to local server)
+website/

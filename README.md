@@ -11,7 +11,7 @@
 
 Solovix puts Ollama, LM Studio, Strata, llama.cpp, vLLM and any OpenAI-compatible server behind `http://127.0.0.1:11111/v1` and makes sure they don't fight over VRAM. Before a request reaches an engine, whatever another engine is holding on the GPU is unloaded or parked in RAM. Desktop app, terminal UI and a `solovix` command for scripts and AI agents.
 
-<!-- Demo GIF goes here: <p align="center"><img src="assets/demo.gif" alt="Solovix switching the GPU between Ollama and LM Studio" width="900"></p> -->
+<p align="center"><img src="assets/demo.gif" alt="Two requests at once: Solovix queues them, loads gemma4 on Ollama, then unloads it and loads qwen4 on Strata" width="900"></p>
 
 <p align="center"><img src="assets/solovix-architecture.svg" alt="Solovix architecture" width="900"></p>
 

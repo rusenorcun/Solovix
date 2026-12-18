@@ -335,6 +335,97 @@ public sealed class GatewayEndToEndTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task AutoStartedEngine_StartsOnlyAfterOtherEnginesLeftVram()
+    {
+        // An engine like Strata loads its model as it starts, so the GPU has to be free by then.
+        Directory.CreateDirectory(_tempDir);
+        var ollamaLoaded = new List<string> { "gpt-oss:20b" };
+        bool? ollamaLoadedAtStart = null;
+        WebApplication? lazyServer = null;
+        var lazyPort = TestEngines.FreePort();
+
+        var (_, ollamaPort) = await StartMockServerAsync(app =>
+        {
+            app.MapGet("/api/version", () => Results.Json(new { version = "0.9.0" }));
+            app.MapGet("/api/tags", () => Results.Json(new { models = new[] { new { name = "gpt-oss:20b", size = 12_000_000_000L } } }));
+            app.MapGet("/api/ps", () => Results.Json(new
+            {
+                models = ollamaLoaded.Select(m => new { name = m, size = 12_000_000_000L, size_vram = 12_000_000_000L })
+            }));
+            app.MapPost("/api/generate", async (HttpRequest req) =>
+            {
+                using var doc = await JsonDocument.ParseAsync(req.Body);
+                if (doc.RootElement.TryGetProperty("keep_alive", out var ka) && ka.ValueKind == JsonValueKind.Number && ka.GetInt32() == 0)
+                {
+                    ollamaLoaded.Remove(doc.RootElement.GetProperty("model").GetString()!);
+                }
+                return Results.Json(new { done = true });
+            });
+        });
+
+        var svcMgr = new MockServiceManager(
+            onStart: async () =>
+            {
+                ollamaLoadedAtStart = ollamaLoaded.Count > 0;
+                var builder = WebApplication.CreateSlimBuilder();
+                builder.Logging.ClearProviders();
+                builder.WebHost.ConfigureKestrel(k => k.Listen(IPAddress.Loopback, lazyPort));
+                lazyServer = builder.Build();
+                lazyServer.MapGet("/v1/models", () => Results.Json(new { @object = "list", data = new[] { new { id = "lazy-model", @object = "model", owned_by = "openai" } } }));
+                lazyServer.MapPost("/v1/chat/completions", () => Results.Json(new { id = "cmpl-lazy", model = "lazy-model", choices = Array.Empty<object>() }));
+                await lazyServer.StartAsync();
+            },
+            onStop: () => Task.CompletedTask);
+
+        await using var runtime = new SolovixRuntime(
+            settingsPath: Path.Combine(_tempDir, "settings.json"),
+            logsDirectory: Path.Combine(_tempDir, "logs"),
+            memoryMonitor: new MockMemory(64, 16),
+            serviceManager: svcMgr,
+            discovery: new IsolatedDiscovery(ollamaPort, lazyPort));
+
+        runtime.Settings.Patch(s =>
+        {
+            s.Port = 0;
+            s.UnloadSettleSec = 0;
+            s.SafeParkingEnabled = false;
+            s.ManualEngines =
+            [
+                new ManualEngineConfig { Name = "MockOllama", EngineType = "ollama", Host = "127.0.0.1", Port = ollamaPort },
+                new ManualEngineConfig
+                {
+                    Name = "LazyEngine",
+                    EngineType = "openai",
+                    Host = "127.0.0.1",
+                    Port = lazyPort,
+                    ManualModels = ["lazy-model"],
+                    AutoStartEnabled = true
+                }
+            ];
+        });
+
+        try
+        {
+            await runtime.StartAsync(portOverride: 0);
+            var baseUrl = $"http://127.0.0.1:{runtime.Gateway.BoundPort}";
+
+            var resp = await _client.PostAsJsonAsync($"{baseUrl}/v1/chat/completions", new
+            {
+                model = "lazy-model (openai)",
+                messages = new[] { new { role = "user", content = "wake up" } }
+            });
+
+            Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+            Assert.Equal(1, svcMgr.StartCalls);
+            Assert.False(ollamaLoadedAtStart);
+        }
+        finally
+        {
+            if (lazyServer is not null) { await lazyServer.StopAsync(); await lazyServer.DisposeAsync(); }
+        }
+    }
+
+    [Fact]
     public async Task TaggedRequestRoutesToMatchingEngineEvenWhenTagModelsIsFalse()
     {
         Directory.CreateDirectory(_tempDir);

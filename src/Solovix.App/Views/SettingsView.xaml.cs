@@ -17,9 +17,40 @@ public partial class SettingsView : System.Windows.Controls.UserControl
         _daemon = daemon;
         InitializeComponent();
         Loaded += (_, _) => LoadFromSettings();
+
+        // Any edit on the page shows the save bar.
+        RootScroll.AddHandler(System.Windows.Controls.Primitives.TextBoxBase.TextChangedEvent, new RoutedEventHandler(Field_Changed));
+        RootScroll.AddHandler(System.Windows.Controls.Primitives.ToggleButton.CheckedEvent, new RoutedEventHandler(Field_Changed));
+        RootScroll.AddHandler(System.Windows.Controls.Primitives.ToggleButton.UncheckedEvent, new RoutedEventHandler(Field_Changed));
+        RootScroll.AddHandler(System.Windows.Controls.Primitives.Selector.SelectionChangedEvent, new RoutedEventHandler(Field_Changed));
     }
 
+    /// <summary>True while the page fills its fields, so that does not count as an edit.</summary>
+    private bool _filling;
+
+    private void Field_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_filling || !IsLoaded) return;
+        SetDirty(true);
+    }
+
+    private void SetDirty(bool dirty)
+    {
+        SaveBar.Visibility = dirty ? Visibility.Visible : Visibility.Collapsed;
+        if (dirty) SavedBadge.Visibility = Visibility.Collapsed;
+    }
+
+    private void Discard_Click(object sender, RoutedEventArgs e) => LoadFromSettings();
+
     public void LoadFromSettings()
+    {
+        _filling = true;
+        try { Fill(); }
+        finally { _filling = false; }
+        SetDirty(false);
+    }
+
+    private void Fill()
     {
         ClearErrors();
         var s = _daemon.Settings;
@@ -74,7 +105,13 @@ public partial class SettingsView : System.Windows.Controls.UserControl
     private void ClearErrors()
     {
         foreach (var (box, err) in ValidatedFields) FieldValidation.Clear(box, err);
-        InvalidBadge.Visibility = Visibility.Collapsed;
+        ShowInvalid(false);
+    }
+
+    private void ShowInvalid(bool invalid)
+    {
+        InvalidBadge.Visibility = invalid ? Visibility.Visible : Visibility.Collapsed;
+        UnsavedText.Visibility = invalid ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /// <summary>What the boot task was when the page loaded; null until known (schtasks runs off the UI thread).</summary>
@@ -83,7 +120,10 @@ public partial class SettingsView : System.Windows.Controls.UserControl
     private async Task LoadBeforeSignInAsync()
     {
         _beforeSignIn = await Task.Run(StartupManager.IsStartBeforeSignIn);
+        var wasFilling = _filling;
+        _filling = true;
         BeforeSignInCheck.IsChecked = _beforeSignIn;
+        _filling = wasFilling;
     }
 
     /// <summary>Adds or removes the boot task when the choice changed: one administrator prompt.</summary>
@@ -173,7 +213,7 @@ public partial class SettingsView : System.Windows.Controls.UserControl
 
         if (firstBad is not null)
         {
-            InvalidBadge.Visibility = Visibility.Visible;
+            ShowInvalid(true);
             firstBad.BringIntoView();
             firstBad.Focus();
             return;

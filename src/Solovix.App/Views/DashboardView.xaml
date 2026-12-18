@@ -229,6 +229,7 @@
                                                 Tag="{Binding}" Click="LoadModel_Click" />
                                         <Button Grid.Column="4" Style="{StaticResource SubtleBtnStyle}" Margin="4,0,0,0"
                                                 Content="{Binding UnloadLabel}"
+                                                Visibility="{Binding CanUnload}"
                                                 Tag="{Binding}" Click="UnloadModel_Click" />
                                     </Grid>
                                 </Border>

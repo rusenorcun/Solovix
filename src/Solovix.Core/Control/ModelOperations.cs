@@ -113,10 +113,11 @@ public sealed class ModelOperations
         try
         {
             var manual = backend.ManualConfigId is null ? null : settings.ManualEngines.FirstOrDefault(m => m.Id == backend.ManualConfigId);
-            lease = await _rt.ServiceManager.EnsureEngineRunningAsync(backend, manual, ct);
+            // Free VRAM first: an engine that starts here (Strata) loads its model as it starts.
             var backends = await _rt.Registry.GetBackendsAsync(ct: ct);
             var prep = await _rt.Coordinator.EnsureTargetMemoryReadyAsync(backends, targetKey, backend.Engine, raw, size, reqId, ct);
             if (!prep.Success) return new ModelActionResult(false, prep.ErrorMessage ?? "Not enough memory.", "memory_guard");
+            lease = await _rt.ServiceManager.EnsureEngineRunningAsync(backend, manual, ct);
 
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(Math.Max(30, settings.UpstreamTimeoutSec)));
