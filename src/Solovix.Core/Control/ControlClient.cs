@@ -1,6 +1,7 @@
 using System.IO.Pipes;
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Principal;
 using System.Text.Json;
 using Solovix.Core.Config;
 using Solovix.Core.Models;
@@ -62,10 +63,14 @@ public sealed class ControlClient : IDisposable
     private async ValueTask<Stream> ConnectAsync(SocketsHttpConnectionContext ctx, CancellationToken ct)
     {
         if (!PipeExists(PipeName)) throw new DaemonNotRunningException(PipeName);
-        var pipe = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+        // Not PipeOptions.CurrentUserOnly: it compares the pipe's owner with the token owner, which is
+        // Administrators in an elevated process. The daemon sets the user's SID as owner, so check that.
+        var pipe = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
         try
         {
             await pipe.ConnectAsync(3000, ct);
+            if (!IsOwnedByCurrentUser(pipe))
+                throw new UnauthorizedAccessException("The control pipe is not owned by the current user.");
             return pipe;
         }
         catch (TimeoutException)
@@ -78,6 +83,13 @@ public sealed class ControlClient : IDisposable
             await pipe.DisposeAsync();
             throw;
         }
+    }
+
+    private static bool IsOwnedByCurrentUser(NamedPipeClientStream pipe)
+    {
+        var owner = pipe.GetAccessControl().GetOwner(typeof(SecurityIdentifier));
+        using var id = WindowsIdentity.GetCurrent();
+        return owner is not null && (owner.Equals(id.User) || owner.Equals(id.Owner));
     }
 
     public async Task<bool> PingAsync(CancellationToken ct = default)

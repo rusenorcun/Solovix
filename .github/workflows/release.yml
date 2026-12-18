@@ -75,10 +75,22 @@ jobs:
           name: winget-manifests
           path: packaging/winget/out/manifests
 
+      - name: Release notes from CHANGELOG
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          $lines = Get-Content CHANGELOG.md -Encoding utf8
+          $start = [Array]::FindIndex($lines, [Predicate[string]]{ param($l) $l -match "^## \[$([regex]::Escape($version))\]" })
+          if ($start -lt 0) { throw "CHANGELOG.md has no section for $version." }
+          $end = [Array]::FindIndex($lines, $start + 1, [Predicate[string]]{ param($l) $l -match '^## \[' })
+          if ($end -lt 0) { $end = $lines.Count }
+          $lines[($start + 1)..($end - 1)] | Set-Content output/RELEASE_NOTES.md -Encoding utf8
+
       - name: Upload assets to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          generate_release_notes: true
+          name: Solovix ${{ github.ref_name }}
+          body_path: output/RELEASE_NOTES.md
           files: |
             output/Solovix-Setup.exe
             output/Solovix-Setup-Offline.exe

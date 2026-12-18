@@ -10,25 +10,7 @@ Windows 11 tasarım hatlarına sahip, tek bir GPU üzerinde çalışan yerel LLM
 
 A native Windows 11 desktop router and VRAM coordinator that unifies multiple local LLM inference engines (**Ollama, Strata, LM Studio, llama.cpp, vLLM**) behind a single OpenAI-compatible endpoint (`http://127.0.0.1:11111/v1`), with pluggable queue scheduling, RAM parking, Safe Parking memory guard, Gaming Mode, on-demand service startup, and dual local audit logs.
 
-```text
-  VS Code / Cursor / Android Studio / Claude Code / OpenWebUI / Any OpenAI Client
-                                       │
-                                       ▼
-                          http://127.0.0.1:11111/v1
-                    ┌───────────────────────────────────┐
-                    │       Solovix (.NET 11 WPF)       │
-                    │  • Auto-Discovery + Manual Engines│
-                    │  • FIFO / Loaded-Priority Queue   │
-                    │  • RAM Park + Safe Parking Guard  │
-                    │  • Gaming Mode + Tray Service     │
-                    │  • On-Demand Engine Start/Restore │
-                    │  • Dual Logs (Requests/Lifecycle) │
-                    └─────────────────┬─────────────────┘
-              ┌───────────────────────┼───────────────────────┐
-              ▼                       ▼                       ▼
-           Ollama                  Strata           LM Studio / llama.cpp / vLLM
-          (11434)               (18082/18083)            (1234 / 8080 / 8000)
-```
+<p align="center"><img src="assets/solovix-architecture.svg" alt="Solovix architecture" width="900"></p>
 
 ---
 
