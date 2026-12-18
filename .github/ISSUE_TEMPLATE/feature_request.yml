@@ -1,0 +1,40 @@
+name: Feature Request / Özellik İsteği
+description: Yeni bir özellik veya iyileştirme önerin / Suggest a new feature or improvement for Solovix
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: İlgili Alan / Area
+      options:
+        - Gateway & API Endpoints
+        - Queue Scheduling & VRAM / RAM Parking
+        - Engine Auto-Discovery & Strata Sync
+        - UI / Fluent Design / System Tray
+        - Installer / Uninstaller / Packaging
+        - Documentation / Localization
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem veya Kullanım Senaryosu / Problem or Use Case
+      description: Hangi ihtiyacı veya sorunu çözmek istiyorsunuz? / What problem or workflow need does this address?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Önerilen Çözüm / Proposed Solution
+      description: Özelliğin nasıl çalışmasını istersiniz? / How would you like this feature to work?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatifler veya Ek Bağlam / Alternatives or Additional Context
+      description: Değerlendirdiğiniz alternatifler veya ek notlar / Any workarounds, alternatives, or references.

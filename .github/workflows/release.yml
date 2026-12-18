@@ -1,0 +1,87 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & Publish Release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 11 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Build installers, portable and terminal packages
+        shell: cmd
+        run: |
+          rem The tag (v1.2.3) is the version everywhere: assemblies, ARP DisplayVersion, winget PackageVersion.
+          set SOLOVIX_VERSION=${{ github.ref_name }}
+          set SOLOVIX_VERSION=%SOLOVIX_VERSION:v=%
+          build.bat /nopause
+
+      - name: Package portable ZIP and generate SHA256SUMS
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($f in 'output\Solovix-Setup.exe', 'output\Solovix-Setup-Offline.exe') {
+            if (-not (Test-Path $f)) { throw "Expected $f was not generated." }
+          }
+          $offlineMb = (Get-Item 'output\Solovix-Setup-Offline.exe').Length / 1MB
+          if ($offlineMb -ge 100) { throw ("Solovix-Setup-Offline.exe is {0:N1} MB (limit 100 MB)." -f $offlineMb) }
+          if (-not (Test-Path 'output\portable')) {
+            throw 'Expected output\portable directory was not generated.'
+          }
+
+          $portableZip = 'output\Solovix-Portable-win-x64.zip'
+          Compress-Archive -Path 'output\portable\*' -DestinationPath $portableZip -Force
+
+          if (-not (Test-Path 'output\terminal\solovix-terminal-win-x64.zip')) {
+            throw 'Expected output\terminal\solovix-terminal-win-x64.zip was not generated.'
+          }
+
+          $artifacts = @(
+            'output\Solovix-Setup.exe',
+            'output\Solovix-Setup-Offline.exe',
+            $portableZip,
+            'output\terminal\solovix-terminal-win-x64.zip'
+          )
+          $lines = foreach ($item in $artifacts) {
+            $hash = (Get-FileHash -Path $item -Algorithm SHA256).Hash.ToLowerInvariant()
+            $name = Split-Path -Path $item -Leaf
+            "$hash  $name"
+          }
+          Set-Content -Path 'output\SHA256SUMS.txt' -Value $lines -Encoding utf8
+
+      - name: Prepare winget manifests (not submitted)
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          ./tools/winget/update-manifest.ps1 -Version $version -InstallerPath output/Solovix-Setup.exe
+
+      - name: Keep winget manifests as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: winget-manifests
+          path: packaging/winget/out/manifests
+
+      - name: Upload assets to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            output/Solovix-Setup.exe
+            output/Solovix-Setup-Offline.exe
+            output/Solovix-Portable-win-x64.zip
+            output/terminal/solovix-terminal-win-x64.zip
+            output/SHA256SUMS.txt

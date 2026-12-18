@@ -1,0 +1,310 @@
+<UserControl x:Class="Solovix.App.Views.EnginesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:Solovix.App.Localization"
+             Foreground="{DynamicResource TextPrimaryBrush}">
+    <Grid Margin="24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="{Binding [EnginesTitle], Source={x:Static loc:Loc.Instance}}"
+                           FontSize="24" FontWeight="SemiBold" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="RescanBtn" Style="{StaticResource SubtleBtnStyle}" Margin="0,0,8,0"
+                        Content="{Binding [Rescan], Source={x:Static loc:Loc.Instance}}" Click="Rescan_Click" />
+                <Button Style="{StaticResource PrimaryBtnStyle}"
+                        Content="{Binding [AddEngine], Source={x:Static loc:Loc.Instance}}" Click="AddEngine_Click" />
+            </StackPanel>
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+            <!-- Unfinished takeover (after a daemon crash) -->
+            <Border x:Name="RecoveryBanner" Visibility="Collapsed"
+                    Background="{DynamicResource WarningBgBrush}" BorderBrush="{DynamicResource WarningBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding [TakeoverRecoveryBanner], Source={x:Static loc:Loc.Instance}}"
+                               Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                        <Button Style="{StaticResource SubtleBtnStyle}" Margin="0,0,6,0"
+                                Content="{Binding [TakeoverKeep], Source={x:Static loc:Loc.Instance}}" Click="KeepRecovered_Click" />
+                        <Button Style="{StaticResource SubtleBtnStyle}"
+                                Content="{Binding [TakeoverReleaseAllBtn], Source={x:Static loc:Loc.Instance}}" Click="ReleaseRecovered_Click" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- One card per provider (Ollama, Strata, ...); servers of the same provider sit inside it -->
+            <ItemsControl x:Name="EnginesList">
+                <ItemsControl.Resources>
+                    <!-- Action buttons for one server; DataContext is an EngineRowVm -->
+                    <DataTemplate x:Key="ServerButtonsTemplate">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource SubtleBtnStyle}" Margin="4,0"
+                                    Content="{Binding [Test], Source={x:Static loc:Loc.Instance}}"
+                                    Tag="{Binding}" Click="Test_Click" />
+                            <Button Style="{StaticResource SubtleBtnStyle}" Margin="4,0"
+                                    Content="{Binding [Start], Source={x:Static loc:Loc.Instance}}"
+                                    Visibility="{Binding CanStartVisibility}"
+                                    Tag="{Binding}" Click="Start_Click" />
+                            <Button Style="{StaticResource SubtleBtnStyle}" Margin="4,0"
+                                    Content="{Binding [Stop], Source={x:Static loc:Loc.Instance}}"
+                                    Visibility="{Binding CanStopVisibility}"
+                                    Tag="{Binding}" Click="Stop_Click" />
+                            <Button Style="{StaticResource SubtleBtnStyle}" Margin="4,0"
+                                    Content="{Binding [Edit], Source={x:Static loc:Loc.Instance}}"
+                                    Tag="{Binding}" Click="Edit_Click" />
+                            <Button Style="{StaticResource SubtleBtnStyle}" Margin="4,0,0,0"
+                                    Content="{Binding [Delete], Source={x:Static loc:Loc.Instance}}"
+                                    Visibility="{Binding IsManualVisibility}"
+                                    Tag="{Binding}" Click="Delete_Click" />
+                        </StackPanel>
+                    </DataTemplate>
+
+                    <!-- Source / auto-start badges for one server -->
+                    <DataTemplate x:Key="ServerBadgesTemplate">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Background="{DynamicResource SubtleFillBrush}" CornerRadius="8" Padding="8,2" Margin="6,0,0,0">
+                                <TextBlock Text="{Binding SourceBadge}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" />
+                            </Border>
+                            <Border Background="{DynamicResource WarningBgBrush}" CornerRadius="8" Padding="8,2" Margin="6,0,0,0"
+                                    Visibility="{Binding AutoStartVisibility}">
+                                <TextBlock Text="{Binding [AutoStartBadge], Source={x:Static loc:Loc.Instance}}"
+                                           Foreground="{DynamicResource WarningBrush}" FontSize="11.5" FontWeight="SemiBold" />
+                            </Border>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.Resources>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardStyle}" Margin="0,0,0,10" Padding="0">
+                            <StackPanel>
+                                <!-- Group header: click to expand / collapse -->
+                                <Border Background="Transparent" Padding="16,12" Cursor="Hand"
+                                        Tag="{Binding}" MouseLeftButtonUp="GroupHeader_Click">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock FontFamily="Segoe Fluent Icons" Text="{Binding Chevron}" FontSize="12"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center" Margin="0,0,12,0" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <Border Background="{Binding StatusBg}" CornerRadius="8" Padding="8,2" Margin="10,0,0,0"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusFg}" FontSize="11.5" FontWeight="SemiBold" />
+                                            </Border>
+                                            <Border Background="{Binding TakeoverBg}" CornerRadius="8" Padding="8,2" Margin="6,0,0,0"
+                                                    VerticalAlignment="Center" Visibility="{Binding TakeoverBadgeVisibility}"
+                                                    ToolTip="{Binding TakeoverTip}" ToolTipService.ShowDuration="30000">
+                                                <TextBlock Text="{Binding TakeoverText}" Foreground="{Binding TakeoverFg}" FontSize="11.5" FontWeight="SemiBold"
+                                                           MaxWidth="260" TextTrimming="CharacterEllipsis" />
+                                            </Border>
+                                            <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       FontSize="12.5" Margin="12,0,0,0" VerticalAlignment="Center" />
+                                            <ContentControl Content="{Binding Single}" ContentTemplate="{StaticResource ServerBadgesTemplate}"
+                                                            Visibility="{Binding SingleVisibility}" Margin="6,0,0,0" Focusable="False" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Style="{StaticResource SubtleBtnStyle}" Margin="0,0,8,0"
+                                                    Visibility="{Binding GuideVisibility}"
+                                                    Content="{Binding [TakeoverShowSteps], Source={x:Static loc:Loc.Instance}}"
+                                                    Tag="{Binding}" Click="ShowGuide_Click" />
+                                            <Button Style="{StaticResource SubtleBtnStyle}" Margin="0,0,8,0"
+                                                    Visibility="{Binding RetryVisibility}"
+                                                    Content="{Binding [TakeoverRetry], Source={x:Static loc:Loc.Instance}}"
+                                                    Tag="{Binding}" Click="RetryTakeover_Click" />
+                                            <CheckBox Style="{StaticResource Win11ToggleStyle}" Margin="0,0,10,0"
+                                                      VerticalAlignment="Center"
+                                                      Visibility="{Binding ToggleVisibility}"
+                                                      IsEnabled="{Binding CanToggle}"
+                                                      IsChecked="{Binding IsTakeoverOn, Mode=OneWay}"
+                                                      ToolTip="{Binding TakeoverTip}"
+                                                      Content="{Binding [TakeoverSwitch], Source={x:Static loc:Loc.Instance}}"
+                                                      Tag="{Binding}" Click="TakeoverToggle_Click" />
+                                            <ContentControl Content="{Binding Single}" Focusable="False"
+                                                            ContentTemplate="{StaticResource ServerButtonsTemplate}"
+                                                            Visibility="{Binding SingleVisibility}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Port in use -->
+                                <Border Visibility="{Binding ConflictVisibility}" Background="{DynamicResource DangerBgBrush}"
+                                        CornerRadius="6" Padding="12,8" Margin="16,0,16,10">
+                                    <TextBlock Text="{Binding ConflictMessage}" Foreground="{DynamicResource DangerBrush}"
+                                               FontSize="12" TextWrapping="Wrap" />
+                                </Border>
+
+                                <StackPanel Visibility="{Binding BodyVisibility}" Margin="16,0,16,14">
+                                    <!-- Single server: endpoint + one row per model -->
+                                    <StackPanel Visibility="{Binding SingleVisibility}">
+                                        <TextBlock Text="{Binding Single.Endpoint}" FontFamily="Consolas" FontSize="12"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="24,0,0,8" />
+                                        <ItemsControl ItemsSource="{Binding Single.Models}" Margin="24,0,0,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="{DynamicResource CardAltBgBrush}" CornerRadius="6"
+                                                            Padding="10,6" Margin="0,2">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Text="{Binding Name}" FontSize="13" VerticalAlignment="Center"
+                                                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                                                            <TextBlock Grid.Column="1" Text="{Binding SizeText}" FontSize="12"
+                                                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                       VerticalAlignment="Center" Margin="12,0" />
+                                                            <Border Grid.Column="2" Background="{Binding StateBg}" CornerRadius="8"
+                                                                    Padding="8,2" MinWidth="64" VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding StateText}" Foreground="{Binding StateFg}"
+                                                                           FontSize="11.5" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                                            </Border>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Text="{Binding Single.EmptyModelsText}" Visibility="{Binding Single.EmptyModelsVisibility}"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12.5" Margin="24,0,0,0" />
+                                    </StackPanel>
+
+                                    <!-- Several servers: one row each -->
+                                    <ItemsControl ItemsSource="{Binding Servers}" Visibility="{Binding MultiVisibility}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{DynamicResource CardAltBgBrush}" CornerRadius="6"
+                                                        Padding="12,8" Margin="24,2,0,2">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold"
+                                                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                                           MaxWidth="420" ToolTip="{Binding Title}" />
+                                                                <TextBlock Text="{Binding PortText}" FontFamily="Consolas" FontSize="12.5"
+                                                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                           Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                                <Border Background="{Binding StatusBg}" CornerRadius="8" Padding="8,2"
+                                                                        Margin="10,0,0,0" VerticalAlignment="Center">
+                                                                    <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusFg}"
+                                                                               FontSize="11.5" FontWeight="SemiBold" />
+                                                                </Border>
+                                                                <ContentControl Content="{Binding}" Focusable="False"
+                                                                                ContentTemplate="{StaticResource ServerBadgesTemplate}" />
+                                                            </StackPanel>
+                                                            <TextBlock Text="{Binding Subtitle}" FontSize="12"
+                                                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"
+                                                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Subtitle}" />
+                                                        </StackPanel>
+                                                        <ContentControl Grid.Column="1" Content="{Binding}" Focusable="False"
+                                                                        ContentTemplate="{StaticResource ServerButtonsTemplate}" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Pinned ports -->
+            <Grid Margin="0,14,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{Binding [PinnedTitle], Source={x:Static loc:Loc.Instance}}"
+                               FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding [PinnedSubtitle], Source={x:Static loc:Loc.Instance}}"
+                               Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12.5" Margin="0,4,16,0"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource SubtleBtnStyle}" VerticalAlignment="Center"
+                        Content="{Binding [AddPinned], Source={x:Static loc:Loc.Instance}}" Click="AddPinned_Click" />
+            </Grid>
+
+            <Border Style="{StaticResource CardStyle}" Padding="6" Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock x:Name="PinnedEmptyText" Margin="10,8"
+                               Text="{Binding [PinnedEmpty], Source={x:Static loc:Loc.Instance}}"
+                               Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12.5" TextWrapping="Wrap" />
+                    <ItemsControl x:Name="PinnedList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="10,8" CornerRadius="6" Margin="0,1"
+                                        Background="{DynamicResource CardAltBgBrush}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Mapping}" FontFamily="Consolas" FontSize="13.5"
+                                                           FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                <Border Background="{Binding StatusBg}" CornerRadius="8" Padding="8,2" Margin="10,0,0,0"
+                                                        VerticalAlignment="Center" ToolTip="{Binding StatusTip}"
+                                                        ToolTipService.ShowDuration="30000">
+                                                    <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusFg}"
+                                                               FontSize="11.5" FontWeight="SemiBold" />
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Name}" Visibility="{Binding NameVisibility}"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"
+                                                       Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding StatusTip}" Visibility="{Binding TipVisibility}"
+                                                       Foreground="{DynamicResource DangerBrush}" FontSize="11.5"
+                                                       Margin="0,3,0,0" TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding StatusTip}" />
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Win11ToggleStyle}" VerticalAlignment="Center"
+                                                  Margin="12,0,12,0"
+                                                  Content="{Binding [PinnedEnabled], Source={x:Static loc:Loc.Instance}}"
+                                                  IsChecked="{Binding Enabled, Mode=OneWay}"
+                                                  Tag="{Binding}" Click="PinnedToggle_Click" />
+                                        <Button Grid.Column="2" Style="{StaticResource SubtleBtnStyle}" Margin="4,0"
+                                                Content="{Binding [Edit], Source={x:Static loc:Loc.Instance}}"
+                                                Tag="{Binding}" Click="EditPinned_Click" />
+                                        <Button Grid.Column="3" Style="{StaticResource SubtleBtnStyle}" Margin="4,0,0,0"
+                                                Content="{Binding [Delete], Source={x:Static loc:Loc.Instance}}"
+                                                Tag="{Binding}" Click="DeletePinned_Click" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

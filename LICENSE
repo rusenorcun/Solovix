@@ -1,0 +1,82 @@
+Solovix License (Attribution)
+Copyright (c) 2026 rusenorcun
+https://github.com/rusenorcun/Solovix
+
+==============================================================================
+ENGLISH (binding text)
+==============================================================================
+
+"Software" means Solovix, its source code, build scripts, documentation
+and compiled binaries in this repository.
+
+1. Non-commercial use
+   Anyone may download, run, copy and share the Software free of charge for
+   non-commercial purposes.
+
+2. Free use of the source code with attribution
+   Anyone may use, copy, modify, merge, publish, distribute, sublicense and/or
+   sell the Software or any part of it, for any purpose, INCLUDING commercial
+   purposes, free of charge, provided that attribution is given as follows:
+
+   a) Source files that contain code from the Software keep this copyright
+      notice, or a short note pointing to this license and the repository
+      above.
+   b) The derived work's README, documentation, "About" screen or credits
+      section contains a visible credit, for example:
+
+         Based on Solovix by rusenorcun
+         https://github.com/rusenorcun/Solovix
+
+   Once attribution is given as described above, the user may do whatever
+   they wish with the Software, with no further conditions.
+
+3. Use without attribution
+   Commercial use, and distribution of modified versions, of the Software
+   without the attribution described in section 2 is not permitted.
+
+4. No warranty
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+   FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+   DEALINGS IN THE SOFTWARE.
+
+==============================================================================
+TÜRKÇE (bilgilendirme amaçlı çeviri; uyuşmazlıkta İngilizce metin geçerlidir)
+==============================================================================
+
+"Yazılım", bu depodaki Solovix'i, kaynak kodunu, derleme betiklerini,
+belgelerini ve derlenmiş dosyalarını ifade eder.
+
+1. Ticari olmayan kullanım
+   Herkes Yazılım'ı ticari olmayan amaçlarla ücretsiz olarak indirebilir,
+   çalıştırabilir, kopyalayabilir ve paylaşabilir.
+
+2. Referans vererek kaynak kodun ücretsiz kullanımı
+   Herkes Yazılım'ı veya herhangi bir bölümünü, ticari amaçlar DAHİL her
+   amaçla, ücretsiz olarak kullanabilir, kopyalayabilir, değiştirebilir,
+   birleştirebilir, yayımlayabilir, dağıtabilir, alt lisanslayabilir ve/veya
+   satabilir. Bunun koşulu aşağıdaki şekilde referans verilmesidir:
+
+   a) Yazılım'dan kod içeren kaynak dosyalarında bu telif hakkı bildirimi ya
+      da bu lisansa ve yukarıdaki depoya yönlendiren kısa bir not korunur.
+   b) Türetilen çalışmanın README'sinde, belgelerinde, "Hakkında" ekranında
+      veya katkıda bulunanlar bölümünde görünür bir referans yer alır,
+      örneğin:
+
+         Based on Solovix by rusenorcun
+         https://github.com/rusenorcun/Solovix
+
+   Yukarıdaki şekilde referans verildikten sonra kullanıcı Yazılım ile
+   istediğini yapabilir; başka hiçbir koşul yoktur.
+
+3. Referans verilmeden kullanım
+   Bölüm 2'deki referans verilmeden Yazılım'ın ticari amaçla kullanılması ve
+   değiştirilmiş sürümlerinin dağıtılması yasaktır.
+
+4. Garanti yoktur
+   YAZILIM "OLDUĞU GİBİ" SUNULUR; AÇIK VEYA ZIMNİ HİÇBİR GARANTİ VERİLMEZ.
+   YAZAR VEYA TELİF HAKKI SAHİBİ, YAZILIMDAN YA DA YAZILIMIN KULLANIMINDAN
+   DOĞAN HİÇBİR TALEP, ZARAR VEYA SORUMLULUKTAN SORUMLU TUTULAMAZ.

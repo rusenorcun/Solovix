@@ -1,0 +1,259 @@
+<UserControl x:Class="Solovix.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:Solovix.App.Localization"
+             Foreground="{DynamicResource TextPrimaryBrush}">
+    <ScrollViewer x:Name="RootScroll" VerticalScrollBarVisibility="Auto" Padding="24,20">
+        <StackPanel>
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding [SettingsTitle], Source={x:Static loc:Loc.Instance}}"
+                           FontSize="24" FontWeight="SemiBold" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <TextBlock x:Name="SavedBadge" VerticalAlignment="Center" Margin="0,0,12,0"
+                               Foreground="{DynamicResource SuccessBrush}" FontWeight="SemiBold" Visibility="Collapsed"
+                               Text="{Binding [SettingsSaved], Source={x:Static loc:Loc.Instance}}" />
+                    <TextBlock x:Name="InvalidBadge" VerticalAlignment="Center" Margin="0,0,12,0"
+                               Foreground="{DynamicResource DangerBrush}" FontWeight="SemiBold" Visibility="Collapsed"
+                               Text="{Binding [SettingsInvalid], Source={x:Static loc:Loc.Instance}}" />
+                    <Button x:Name="SaveBtn" Style="{StaticResource PrimaryBtnStyle}"
+                            Content="{Binding [SaveSettings], Source={x:Static loc:Loc.Instance}}" Click="Save_Click" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Queue -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="{Binding [SecQueue], Source={x:Static loc:Loc.Instance}}"
+                               FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,10" />
+                    <TextBlock Text="{Binding [QueuePolicyLbl], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelStyle}" />
+                    <ComboBox x:Name="QueuePolicyBox" Padding="8,6" Margin="0,0,0,10">
+                        <ComboBoxItem Tag="StrictFifo" Content="{Binding [QueuePolicyFifo], Source={x:Static loc:Loc.Instance}}" />
+                        <ComboBoxItem Tag="LoadedModelPriority" Content="{Binding [QueuePolicyLoaded], Source={x:Static loc:Loc.Instance}}" />
+                        <ComboBoxItem Tag="EngineAffinity" Content="{Binding [QueuePolicyAffinity], Source={x:Static loc:Loc.Instance}}" />
+                        <ComboBoxItem Tag="SmallestModelFirst" Content="{Binding [QueuePolicySmallest], Source={x:Static loc:Loc.Instance}}" />
+                    </ComboBox>
+                    <TextBlock Text="{Binding [MaxSkipLbl], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox x:Name="MaxSkipBox" Width="160" HorizontalAlignment="Left" Padding="8,6" />
+                    <TextBlock x:Name="MaxSkipErr" Style="{StaticResource FieldErrorStyle}" />
+                    <TextBlock Text="{Binding [MaxSkipHint], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource HintTextStyle}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Memory -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="{Binding [SecMemory], Source={x:Static loc:Loc.Instance}}"
+                               FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,10" />
+                    <TextBlock Text="{Binding [EvictionPolicyLbl], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelStyle}" />
+                    <ComboBox x:Name="EvictionBox" Padding="8,6" Margin="0,0,0,14">
+                        <ComboBoxItem Tag="FullUnload" Content="{Binding [EvictionFullUnload], Source={x:Static loc:Loc.Instance}}" />
+                        <ComboBoxItem Tag="ParkToRam" Content="{Binding [EvictionParkToRam], Source={x:Static loc:Loc.Instance}}" />
+                    </ComboBox>
+
+                    <CheckBox x:Name="SafeParkingCheck" Style="{StaticResource Win11ToggleStyle}"
+                              Content="{Binding [SafeParkingLbl], Source={x:Static loc:Loc.Instance}}" />
+                    <TextBlock Text="{Binding [SafeParkingHint], Source={x:Static loc:Loc.Instance}}"
+                               Style="{StaticResource HintTextStyle}" Margin="54,4,0,14" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,10">
+                            <TextBlock Text="{Binding [SafetyMarginLbl], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelStyle}" />
+                            <DockPanel>
+                                <TextBlock Style="{StaticResource UnitTextStyle}" Text="{Binding [UnitMb], Source={x:Static loc:Loc.Instance}}" />
+                                <TextBox x:Name="SafetyMarginBox" Padding="8,6" />
+                            </DockPanel>
+                            <TextBlock x:Name="SafetyMarginErr" Style="{StaticResource FieldErrorStyle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,10">
+                            <TextBlock Text="{Binding [UnknownSizeLbl], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelStyle}" />
+                            <DockPanel>
+                            <TextBlock Style="{StaticResource UnitTextStyle}" Text="MB" Visibility="Hidden" />
+                            <ComboBox x:Name="UnknownSizeBox" Padding="8,6">
+                                <ComboBoxItem Tag="UseEstimate" Content="{Binding [UnknownUseEstimate], Source={x:Static loc:Loc.Instance}}" />
+                                <ComboBoxItem Tag="BlockConservatively" Content="{Binding [UnknownBlock], Source={x:Static loc:Loc.Instance}}" />
+                            </ComboBox>
+                            </DockPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="0">
+                            <TextBlock Text="{Binding [DefaultEstLbl], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelStyle}" />
+                            <DockPanel>
+                                <TextBlock Style="{StaticResource UnitTextStyle}" Text="{Binding [UnitMb], Source={x:Static loc:Loc.Instance}}" />
+                                <TextBox x:Name="DefaultEstBox" Padding="8,6" />
+                            </DockPanel>
+                            <TextBlock x:Name="DefaultEstErr" Style="{StaticResource FieldErrorStyle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="2">
+                            <TextBlock Text="{Binding [KeepAliveLbl], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelStyle}" />
+                            <DockPanel>
+                                <TextBlock Style="{StaticResource UnitTextStyle}" Text="MB" Visibility="Hidden" />
+                                <TextBox x:Name="KeepAliveBox" Padding="8,6" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Gateway -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="{Binding [SecGateway], Source={x:Static loc:Loc.Instance}}"
+                               FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,10" />
+                    <Grid Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,10">
+                            <TextBlock Text="{Binding [ListenHostLbl], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelStyle}" />
+                            <DockPanel>
+                                <TextBlock Style="{StaticResource UnitTextStyle}" Text="MB" Visibility="Hidden" />
+                                <TextBox x:Name="HostBox" Padding="8,6" />
+                            </DockPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,10">
+                            <TextBlock Text="{Binding [ListenPortLbl], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelStyle}" />
+                            <DockPanel>
+                                <TextBlock Style="{StaticResource UnitTextStyle}" Text="MB" Visibility="Hidden" />
+                                <TextBox x:Name="PortBox" Padding="8,6" />
+                            </DockPanel>
+                            <TextBlock x:Name="PortErr" Style="{StaticResource FieldErrorStyle}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,10">
+                            <TextBlock Text="{Binding [RefreshSecLbl], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelStyle}" />
+                            <DockPanel>
+                                <TextBlock Style="{StaticResource UnitTextStyle}" Text="{Binding [UnitSec], Source={x:Static loc:Loc.Instance}}" />
+                                <TextBox x:Name="RefreshBox" Padding="8,6" />
+                            </DockPanel>
+                            <TextBlock x:Name="RefreshErr" Style="{StaticResource FieldErrorStyle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,10">
+                            <TextBlock Text="{Binding [UnloadTimeoutLbl], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelStyle}" />
+                            <DockPanel>
+                                <TextBlock Style="{StaticResource UnitTextStyle}" Text="{Binding [UnitSec], Source={x:Static loc:Loc.Instance}}" />
+                                <TextBox x:Name="UnloadTimeoutBox" Padding="8,6" />
+                            </DockPanel>
+                            <TextBlock x:Name="UnloadTimeoutErr" Style="{StaticResource FieldErrorStyle}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,10">
+                            <TextBlock Text="{Binding [UpstreamTimeoutLbl], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelStyle}" />
+                            <DockPanel>
+                                <TextBlock Style="{StaticResource UnitTextStyle}" Text="{Binding [UnitSec], Source={x:Static loc:Loc.Instance}}" />
+                                <TextBox x:Name="UpstreamTimeoutBox" Padding="8,6" />
+                            </DockPanel>
+                            <TextBlock x:Name="UpstreamTimeoutErr" Style="{StaticResource FieldErrorStyle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,10">
+                            <TextBlock Text="{Binding [IgnorePortsLbl], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelStyle}" />
+                            <DockPanel>
+                                <TextBlock Style="{StaticResource UnitTextStyle}" Text="MB" Visibility="Hidden" />
+                                <TextBox x:Name="IgnorePortsBox" Padding="8,6" />
+                            </DockPanel>
+                            <TextBlock x:Name="IgnorePortsErr" Style="{StaticResource FieldErrorStyle}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="{Binding [AllowedOriginsLbl], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelStyle}" />
+                    <DockPanel>
+                                <TextBlock Style="{StaticResource UnitTextStyle}" Text="MB" Visibility="Hidden" />
+                                <TextBox x:Name="AllowedOriginsBox" Padding="8,6" />
+                            </DockPanel>
+                    <TextBlock x:Name="AllowedOriginsErr" Style="{StaticResource FieldErrorStyle}" />
+                    <TextBlock Text="{Binding [AllowedOriginsHint], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource HintTextStyle}" Margin="0,4,0,14" />
+
+                    <CheckBox x:Name="TagModelsCheck" Margin="0,0,0,12"
+                              Content="{Binding [TagModelsLbl], Source={x:Static loc:Loc.Instance}}" />
+
+                    <CheckBox x:Name="AutoSyncStrataCheck" Style="{StaticResource Win11ToggleStyle}"
+                              Content="{Binding [AutoSyncStrataLbl], Source={x:Static loc:Loc.Instance}}" />
+                    <TextBlock Text="{Binding [AutoSyncStrataHint], Source={x:Static loc:Loc.Instance}}"
+                               Style="{StaticResource HintTextStyle}" Margin="54,4,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- App -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="{Binding [SecApp], Source={x:Static loc:Loc.Instance}}"
+                               FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,10" />
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{Binding [LanguageLbl], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelStyle}" />
+                            <ComboBox x:Name="LanguageBox" Padding="8,6">
+                                <ComboBoxItem Tag="tr" Content="Türkçe" />
+                                <ComboBoxItem Tag="en" Content="English" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="{Binding [ThemeLbl], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelStyle}" />
+                            <ComboBox x:Name="ThemeBox" Padding="8,6">
+                                <ComboBoxItem Tag="System" Content="{Binding [ThemeSystem], Source={x:Static loc:Loc.Instance}}" />
+                                <ComboBoxItem Tag="Dark" Content="{Binding [ThemeDark], Source={x:Static loc:Loc.Instance}}" />
+                                <ComboBoxItem Tag="Light" Content="{Binding [ThemeLight], Source={x:Static loc:Loc.Instance}}" />
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+                    <CheckBox x:Name="MinimizeTrayCheck" Margin="0,0,0,6"
+                              Content="{Binding [MinimizeTrayLbl], Source={x:Static loc:Loc.Instance}}" />
+                    <CheckBox x:Name="StartMinimizedCheck" Margin="0,0,0,6"
+                              Content="{Binding [StartMinimizedLbl], Source={x:Static loc:Loc.Instance}}" />
+                    <CheckBox x:Name="StartWithWinCheck" Margin="0,0,0,6"
+                              Content="{Binding [StartWithWinLbl], Source={x:Static loc:Loc.Instance}}" />
+                    <CheckBox x:Name="BeforeSignInCheck" Margin="24,0,0,8"
+                              IsEnabled="{Binding IsChecked, ElementName=StartWithWinCheck}"
+                              Content="{Binding [BeforeSignInLbl], Source={x:Static loc:Loc.Instance}}" />
+                    <CheckBox x:Name="PathCheck" Margin="0,0,0,2"
+                              Content="{Binding [PathLbl], Source={x:Static loc:Loc.Instance}}" />
+                    <TextBlock x:Name="PathHint" Margin="24,0,0,8" Style="{StaticResource HintTextStyle}"
+                               Text="{Binding [PathHint], Source={x:Static loc:Loc.Instance}}" />
+                    <CheckBox x:Name="LogPreviewCheck" Margin="0,0,0,12"
+                              Content="{Binding [LogPreviewLbl], Source={x:Static loc:Loc.Instance}}" />
+
+                    <TextBlock Text="{Binding [LogRetentionLbl], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelStyle}" />
+                    <DockPanel Width="220" HorizontalAlignment="Left">
+                        <TextBlock Style="{StaticResource UnitTextStyle}" Text="{Binding [UnitDays], Source={x:Static loc:Loc.Instance}}" />
+                        <TextBox x:Name="LogRetentionBox" Padding="8,6" />
+                    </DockPanel>
+                    <TextBlock x:Name="LogRetentionErr" Style="{StaticResource FieldErrorStyle}" />
+                    <TextBlock Text="{Binding [LogRetentionHint], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource HintTextStyle}" />
+                </StackPanel>
+            </Border>
+
+            <!-- About -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="{Binding [SecAbout], Source={x:Static loc:Loc.Instance}}"
+                               FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <TextBlock Text="{Binding [AboutText], Source={x:Static loc:Loc.Instance}}"
+                               Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

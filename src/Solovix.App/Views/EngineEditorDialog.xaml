@@ -1,0 +1,121 @@
+<Window x:Class="Solovix.App.Views.EngineEditorDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:Solovix.App.Localization"
+        Width="720" SizeToContent="Height" MaxHeight="1000" MinWidth="620"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanMinimize"
+        ShowInTaskbar="False"
+        Background="{DynamicResource AppWindowBgBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
+    <Grid Margin="22,20,22,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,14,0">
+                <TextBlock x:Name="DialogHeader" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,14" />
+
+                <TextBlock Text="{Binding [EngineName], Source={x:Static loc:Loc.Instance}}" Margin="0,0,0,4" />
+                <TextBox x:Name="NameBox" Margin="0,0,0,10" Padding="8,6" />
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="170" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="120" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="{Binding [EngineType], Source={x:Static loc:Loc.Instance}}" Margin="0,0,0,4" />
+                        <ComboBox x:Name="EngineTypeBox" Padding="8,6">
+                            <ComboBoxItem Tag="ollama" Content="Ollama" />
+                            <ComboBoxItem Tag="strata" Content="Strata" />
+                            <ComboBoxItem Tag="lmstudio" Content="LM Studio" />
+                            <ComboBoxItem Tag="llamacpp" Content="llama.cpp" />
+                            <ComboBoxItem Tag="vllm" Content="vLLM" />
+                            <ComboBoxItem Tag="openai" Content="OpenAI" />
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="{Binding [EngineHost], Source={x:Static loc:Loc.Instance}}" Margin="0,0,0,4" />
+                        <TextBox x:Name="HostBox" Padding="8,6" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="{Binding [EnginePort], Source={x:Static loc:Loc.Instance}}" Margin="0,0,0,4" />
+                        <TextBox x:Name="PortBox" Padding="8,6" />
+                    </StackPanel>
+                </Grid>
+                <TextBlock x:Name="PortErr" Style="{StaticResource FieldErrorStyle}" Margin="0,-4,0,10" />
+
+                <TextBlock Text="{Binding [EngineManualModels], Source={x:Static loc:Loc.Instance}}" Margin="0,0,0,4" />
+                <TextBox x:Name="ModelsBox" Margin="0,0,0,10" Padding="8,6" />
+
+                <TextBlock Text="{Binding [EngineEstSize], Source={x:Static loc:Loc.Instance}}" Margin="0,0,0,4" />
+                <TextBox x:Name="EstSizeBox" Margin="0,0,0,14" Padding="8,6" />
+
+                <Border Style="{StaticResource CardStyle}" Padding="14" Margin="0,0,0,10">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [EngineAutoStartSection], Source={x:Static loc:Loc.Instance}}"
+                                   FontWeight="SemiBold" FontSize="14" Margin="0,0,0,8" />
+
+                        <CheckBox x:Name="AutoStartCheck" Margin="0,0,0,10"
+                                  Content="{Binding [EngineAutoStartEnable], Source={x:Static loc:Loc.Instance}}"
+                                  Checked="AutoStartCheck_Changed" Unchecked="AutoStartCheck_Changed" />
+
+                        <StackPanel x:Name="AutoStartPanel">
+                            <TextBlock Text="{Binding [EngineStartMode], Source={x:Static loc:Loc.Instance}}" Margin="0,0,0,4" />
+                            <ComboBox x:Name="StartModeBox" Margin="0,0,0,10" Padding="8,6" SelectionChanged="StartModeBox_Changed">
+                                <ComboBoxItem Tag="Process" Content="{Binding [EngineStartModeProcess], Source={x:Static loc:Loc.Instance}}" />
+                                <ComboBoxItem Tag="WindowsService" Content="{Binding [EngineStartModeService], Source={x:Static loc:Loc.Instance}}" />
+                            </ComboBox>
+
+                            <StackPanel x:Name="ProcessPanel">
+                                <TextBlock Text="{Binding [EngineStartCommand], Source={x:Static loc:Loc.Instance}}" Margin="0,0,0,4" />
+                                <TextBox x:Name="CmdBox" Margin="0,0,0,8" Padding="8,6" />
+                                <TextBlock Text="{Binding [EngineStartArgs], Source={x:Static loc:Loc.Instance}}" Margin="0,0,0,4" />
+                                <TextBox x:Name="ArgsBox" Margin="0,0,0,8" Padding="8,6" />
+                                <TextBlock Text="{Binding [EngineWorkDir], Source={x:Static loc:Loc.Instance}}" Margin="0,0,0,4" />
+                                <TextBox x:Name="WorkDirBox" Margin="0,0,0,8" Padding="8,6" />
+                            </StackPanel>
+
+                            <StackPanel x:Name="ServicePanel" Visibility="Collapsed">
+                                <TextBlock Text="{Binding [EngineServiceName], Source={x:Static loc:Loc.Instance}}" Margin="0,0,0,4" />
+                                <TextBox x:Name="ServiceNameBox" Margin="0,0,0,8" Padding="8,6" />
+                            </StackPanel>
+
+                            <Grid Margin="0,4,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding [EngineStartupTimeout], Source={x:Static loc:Loc.Instance}}" Margin="0,0,0,4" TextWrapping="Wrap" />
+                                    <TextBox x:Name="TimeoutBox" Padding="8,6" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{Binding [EngineIdleDelay], Source={x:Static loc:Loc.Instance}}" Margin="0,0,0,4" TextWrapping="Wrap" />
+                                    <TextBox x:Name="IdleDelayBox" Padding="8,6" />
+                                </StackPanel>
+                            </Grid>
+
+                            <CheckBox x:Name="RestoreCheck"
+                                      Content="{Binding [EngineRestoreAfter], Source={x:Static loc:Loc.Instance}}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Style="{StaticResource SubtleBtnStyle}" Margin="0,0,8,0"
+                    Content="{Binding [Cancel], Source={x:Static loc:Loc.Instance}}" Click="Cancel_Click" />
+            <Button Style="{StaticResource PrimaryBtnStyle}"
+                    Content="{Binding [Save], Source={x:Static loc:Loc.Instance}}" Click="Save_Click" />
+        </StackPanel>
+    </Grid>
+</Window>

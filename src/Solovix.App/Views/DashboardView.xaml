@@ -1,0 +1,243 @@
+<UserControl x:Class="Solovix.App.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:Solovix.App.Localization"
+             Foreground="{DynamicResource TextPrimaryBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,20">
+        <StackPanel>
+            <!-- Header -->
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{Binding [NavDashboard], Source={x:Static loc:Loc.Instance}}"
+                               FontSize="24" FontWeight="SemiBold" />
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <Border x:Name="GatewayStatusPill" CornerRadius="12" Padding="10,3" Margin="0,0,8,0">
+                            <TextBlock x:Name="GatewayStatusText" FontSize="12" FontWeight="SemiBold" />
+                        </Border>
+                        <TextBlock x:Name="GatewayUrlText" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   FontFamily="Consolas" FontSize="12.5" />
+                    </StackPanel>
+                    <!-- Pinned ports and whether each one is listening -->
+                    <ItemsControl x:Name="PinnedChips" Margin="0,8,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource SubtleFillBrush}" CornerRadius="8" Padding="8,3" Margin="0,0,6,4"
+                                        ToolTip="{Binding Tip}" ToolTipService.ShowDuration="30000">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="7" Height="7" Fill="{Binding DotFill}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                        <TextBlock Text="{Binding Mapping}" FontFamily="Consolas" FontSize="12" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusFg}" FontSize="11.5"
+                                                   FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="CopyUrlBtn" Style="{StaticResource SubtleBtnStyle}" Margin="0,0,8,0"
+                            Content="{Binding [CopyUrl], Source={x:Static loc:Loc.Instance}}" Click="CopyUrl_Click" />
+                    <Button x:Name="RescanBtn" Style="{StaticResource SubtleBtnStyle}" Margin="0,0,8,0"
+                            Content="{Binding [Rescan], Source={x:Static loc:Loc.Instance}}" Click="Rescan_Click" />
+                    <Button x:Name="ToggleGatewayBtn" Style="{StaticResource PrimaryBtnStyle}" Click="ToggleGateway_Click" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Summary tiles -->
+            <Grid Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="16,12">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [SummaryEngines], Source={x:Static loc:Loc.Instance}}"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="SummaryEnginesText" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16,12">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [SummaryModels], Source={x:Static loc:Loc.Instance}}"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="SummaryModelsText" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="4" Style="{StaticResource CardStyle}" Padding="16,12">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [SummaryPinned], Source={x:Static loc:Loc.Instance}}"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="SummaryPinnedText" FontSize="22" FontWeight="SemiBold" Margin="0,2,0,0"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Gaming mode -->
+            <Border x:Name="GamingCard" Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE7FC;" FontSize="18"
+                                       VerticalAlignment="Center" Margin="0,0,10,0"
+                                       Foreground="{DynamicResource WarningBrush}" />
+                            <TextBlock Text="{Binding [GamingModeTitle], Source={x:Static loc:Loc.Instance}}"
+                                       FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <Border x:Name="GamingActivePill" Visibility="Collapsed"
+                                    Background="{DynamicResource WarningBgBrush}" CornerRadius="10"
+                                    Padding="8,2" Margin="10,0,0,0">
+                                <TextBlock Text="{Binding [GamingModeActiveBanner], Source={x:Static loc:Loc.Instance}}"
+                                           Foreground="{DynamicResource WarningBrush}" FontSize="11.5" FontWeight="SemiBold" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding [GamingModeDesc], Source={x:Static loc:Loc.Instance}}"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap" Margin="28,4,16,0" FontSize="12.5" />
+                    </StackPanel>
+                    <CheckBox x:Name="GamingToggle" Grid.Column="1" VerticalAlignment="Center"
+                              Style="{StaticResource Win11ToggleStyle}"
+                              Checked="GamingToggle_Changed" Unchecked="GamingToggle_Changed" />
+                </Grid>
+            </Border>
+
+            <!-- VRAM and RAM -->
+            <Grid Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="{Binding [GpuVramTitle], Source={x:Static loc:Loc.Instance}}"
+                                       FontSize="14" FontWeight="SemiBold" />
+                            <TextBlock x:Name="VramValueText" HorizontalAlignment="Right"
+                                       FontFamily="Consolas" FontSize="12.5"
+                                       Foreground="{DynamicResource AccentBrush}" />
+                        </Grid>
+                        <ProgressBar x:Name="VramProgress" Height="7" Minimum="0" Maximum="100" Value="0"
+                                     Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8" />
+                        <TextBlock x:Name="GpuNameText" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="{Binding [SystemRamTitle], Source={x:Static loc:Loc.Instance}}"
+                                       FontSize="14" FontWeight="SemiBold" />
+                            <TextBlock x:Name="RamValueText" HorizontalAlignment="Right"
+                                       FontFamily="Consolas" FontSize="12.5"
+                                       Foreground="{DynamicResource SuccessBrush}" />
+                        </Grid>
+                        <ProgressBar x:Name="RamProgress" Height="7" Minimum="0" Maximum="100" Value="0"
+                                     Foreground="{DynamicResource SuccessBrush}" Margin="0,0,0,8" />
+                        <TextBlock x:Name="SafeParkStatusText" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Active request and queue -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                        <TextBlock Text="{Binding [QueueTitle], Source={x:Static loc:Loc.Instance}}"
+                                   FontSize="14.5" FontWeight="SemiBold" />
+                        <Border HorizontalAlignment="Right" Background="{DynamicResource SubtleFillBrush}"
+                                CornerRadius="8" Padding="8,3">
+                            <TextBlock x:Name="QueuePolicyBadge" FontSize="11.5"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </Border>
+                    </Grid>
+                    <TextBlock x:Name="ActiveRequestText" FontSize="13" Margin="0,0,0,8" />
+                    <ItemsControl x:Name="QueueListControl">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource CardAltBgBrush}" CornerRadius="6"
+                                        Padding="10,7" Margin="0,3">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Summary}" FontSize="12.5" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Meta}" FontSize="11.5"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock x:Name="EmptyQueueText" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12.5" />
+                </StackPanel>
+            </Border>
+
+            <!-- Loaded and parked models -->
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Text="{Binding [LoadedModelsTitle], Source={x:Static loc:Loc.Instance}}"
+                               FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,10" />
+                    <ItemsControl x:Name="LoadedModelsControl">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource CardAltBgBrush}" CornerRadius="8"
+                                        Padding="12,9" Margin="0,4">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding ModelName}" FontSize="13.5" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Subtitle}" FontSize="11.5"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Background="{Binding ResidencyBg}"
+                                                CornerRadius="8" Padding="9,3" Margin="8,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding ResidencyLabel}" Foreground="{Binding ResidencyFg}"
+                                                       FontSize="11.5" FontWeight="SemiBold" />
+                                        </Border>
+                                        <Button Grid.Column="2" Style="{StaticResource SubtleBtnStyle}" Margin="4,0"
+                                                Content="{Binding [ParkToRamBtn], Source={x:Static loc:Loc.Instance}}"
+                                                Visibility="{Binding CanPark}"
+                                                Tag="{Binding}" Click="ParkModel_Click" />
+                                        <Button Grid.Column="3" Style="{StaticResource SubtleBtnStyle}" Margin="4,0"
+                                                Content="{Binding [LoadToVramBtn], Source={x:Static loc:Loc.Instance}}"
+                                                Visibility="{Binding CanLoad}"
+                                                Tag="{Binding}" Click="LoadModel_Click" />
+                                        <Button Grid.Column="4" Style="{StaticResource SubtleBtnStyle}" Margin="4,0,0,0"
+                                                Content="{Binding UnloadLabel}"
+                                                Tag="{Binding}" Click="UnloadModel_Click" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock x:Name="EmptyLoadedText" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12.5" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

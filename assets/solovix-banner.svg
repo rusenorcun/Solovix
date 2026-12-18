@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" fill="none">
+  <defs>
+    <linearGradient id="bannerBg" x1="0" y1="0" x2="1280" y2="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F131C" />
+      <stop offset="55%" stop-color="#141925" />
+      <stop offset="100%" stop-color="#0B0E16" />
+    </linearGradient>
+    <radialGradient id="bannerCool" cx="307" cy="320" r="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4CC2FF" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#4CC2FF" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="bannerWarm" cx="256" cy="416" r="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EF4444" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#EF4444" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="tileBg" x1="16" y1="16" x2="240" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1F2636" />
+      <stop offset="55%" stop-color="#131823" />
+      <stop offset="100%" stop-color="#0B0E16" />
+    </linearGradient>
+    <linearGradient id="rimStroke" x1="0" y1="16" x2="0" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.06" />
+    </linearGradient>
+    <clipPath id="tileClip">
+      <rect x="16" y="16" width="224" height="224" rx="52" />
+    </clipPath>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#bannerBg)" />
+  <rect width="1280" height="640" fill="url(#bannerCool)" />
+  <rect width="1280" height="640" fill="url(#bannerWarm)" />
+
+  <!-- Subtle architectural grid -->
+  <g stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1">
+    <path d="M64 0 V640 M128 0 V640 M192 0 V640 M256 0 V640 M320 0 V640 M384 0 V640 M448 0 V640 M512 0 V640 M576 0 V640 M640 0 V640 M704 0 V640 M768 0 V640 M832 0 V640 M896 0 V640 M960 0 V640 M1024 0 V640 M1088 0 V640 M1152 0 V640 M1216 0 V640" />
+    <path d="M0 64 H1280 M0 128 H1280 M0 192 H1280 M0 256 H1280 M0 320 H1280 M0 384 H1280 M0 448 H1280 M0 512 H1280 M0 576 H1280" />
+  </g>
+
+  <!-- Subtle decorative right-side routing lines -->
+  <path d="M 920 120 C 1080 120 1110 290 1240 290" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="3" stroke-linecap="round" />
+  <path d="M 920 480 C 1080 480 1110 310 1220 300" stroke="#FF4D4F" stroke-opacity="0.14" stroke-width="3" stroke-linecap="round" stroke-dasharray="4.2 7.2" />
+
+  <!-- Hero Solovix Icon -->
+  <g transform="translate(110, 180) scale(1.09375)">
+    <g clip-path="url(#tileClip)">
+      <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tileBg)" />
+      <rect x="17.25" y="17.25" width="221.5" height="221.5" rx="50.75" stroke="url(#rimStroke)" stroke-width="2.5" />
+    </g>
+    <path d="M 98 174 C 132 174 136 136 158 131"
+          stroke="#FF4D4F" stroke-width="10.5" stroke-linecap="round" stroke-dasharray="8.4 20" />
+    <path d="M 86 82 C 128 82 132 128 168 128"
+          stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="20" stroke-linecap="round" />
+    <path d="M 86 82 C 128 82 132 128 168 128"
+          stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" />
+    <circle cx="72" cy="82" r="25" fill="#FFFFFF" fill-opacity="0.17" />
+    <circle cx="72" cy="82" r="17" fill="#FFFFFF" />
+    <circle cx="72" cy="174" r="24" fill="#FF4D4F" fill-opacity="0.14" />
+    <circle cx="72" cy="174" r="14.5" fill="#141925" stroke="#FF4D4F" stroke-width="6" />
+    <circle cx="72" cy="174" r="5" fill="#FF4D4F" />
+    <circle cx="186" cy="128" r="31" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2.5" />
+    <circle cx="186" cy="128" r="22" fill="#FFFFFF" />
+  </g>
+
+  <text x="440" y="266" font-family="'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif" font-size="88" font-weight="700" fill="#F8FAFC" letter-spacing="-1.5">Solovix</text>
+  <text x="444" y="330" font-family="'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif" font-size="27" font-weight="400" fill="#CBD5E1">Local LLM Router &amp; VRAM Coordinator for Windows 11</text>
+
+  <!-- Feature pills -->
+  <rect x="444" y="374" width="424" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.16" />
+  <text x="460" y="397" font-family="'Cascadia Code', Consolas, monospace" font-size="15.5" font-weight="600" fill="#E2E8F0">Ollama · Strata · LM Studio · llama.cpp · vLLM</text>
+
+  <rect x="880" y="374" width="234" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.16" />
+  <text x="896" y="397" font-family="'Cascadia Code', Consolas, monospace" font-size="15.5" font-weight="600" fill="#E2E8F0">Smart Queue &amp; RAM Park</text>
+
+  <rect x="1126" y="374" width="124" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.16" />
+  <text x="1142" y="397" font-family="'Cascadia Code', Consolas, monospace" font-size="15.5" font-weight="600" fill="#E2E8F0">Gaming Mode</text>
+
+  <text x="444" y="462" font-family="'Cascadia Code', Consolas, monospace" font-size="17" font-weight="600" fill="#4CC2FF">http://127.0.0.1:11111/v1</text>
+</svg>

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Güvenlik Açığı Bildirimi / Report a Security Vulnerability
+    url: https://github.com/rusenorcun/Solovix/security/advisories/new
+    about: Güvenlik açıklarını herkese açık issue yerine özel güvenlik bildirimi üzerinden iletin. / Please report security vulnerabilities privately instead of opening a public issue.

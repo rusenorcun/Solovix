@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <defs>
+    <linearGradient id="tileBg" x1="16" y1="16" x2="240" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1F2636" />
+      <stop offset="55%" stop-color="#131823" />
+      <stop offset="100%" stop-color="#0B0E16" />
+    </linearGradient>
+    <linearGradient id="rimStroke" x1="0" y1="16" x2="0" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.06" />
+    </linearGradient>
+    <linearGradient id="uninstallBadge" x1="152" y1="152" x2="240" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EF4444" />
+      <stop offset="100%" stop-color="#B91C1C" />
+    </linearGradient>
+    <radialGradient id="coolGlow" cx="182" cy="124" r="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4CC2FF" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#4CC2FF" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="warmGlow" cx="72" cy="174" r="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EF4444" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#EF4444" stop-opacity="0" />
+    </radialGradient>
+    <clipPath id="tileClip">
+      <rect x="16" y="16" width="224" height="224" rx="52" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#tileClip)">
+    <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tileBg)" />
+    <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#coolGlow)" />
+    <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#warmGlow)" />
+    <rect x="17.25" y="17.25" width="221.5" height="221.5" rx="50.75" stroke="url(#rimStroke)" stroke-width="2.5" />
+  </g>
+
+  <path d="M 98 174 C 132 174 136 136 158 131"
+        stroke="#FF4D4F" stroke-width="10.5" stroke-linecap="round" stroke-dasharray="8.4 20" />
+  <path d="M 86 82 C 128 82 132 128 168 128"
+        stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="20" stroke-linecap="round" />
+  <path d="M 86 82 C 128 82 132 128 168 128"
+        stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" />
+
+  <circle cx="72" cy="82" r="25" fill="#FFFFFF" fill-opacity="0.17" />
+  <circle cx="72" cy="82" r="17" fill="#FFFFFF" />
+
+  <circle cx="72" cy="174" r="24" fill="#FF4D4F" fill-opacity="0.14" />
+  <circle cx="72" cy="174" r="14.5" fill="#141925" stroke="#FF4D4F" stroke-width="6" />
+  <circle cx="72" cy="174" r="5" fill="#FF4D4F" />
+
+  <circle cx="186" cy="128" r="31" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2.5" />
+  <circle cx="186" cy="128" r="22" fill="#FFFFFF" />
+
+  <!-- Uninstaller badge -->
+  <circle cx="196" cy="196" r="51" fill="#0B0E16" />
+  <circle cx="196" cy="196" r="44" fill="url(#uninstallBadge)" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2" />
+  <path d="M 178.4 178.4 L 213.6 213.6" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" />
+  <path d="M 213.6 178.4 L 178.4 213.6" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" />
+</svg>

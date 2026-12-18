@@ -1,0 +1,97 @@
+<UserControl x:Class="Solovix.App.Views.LifecycleLogsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:Solovix.App.Localization"
+             Foreground="{DynamicResource TextPrimaryBrush}">
+    <Grid Margin="24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,0,12">
+            <TextBlock Text="{Binding [LifeLogsTitle], Source={x:Static loc:Loc.Instance}}"
+                       FontSize="24" FontWeight="SemiBold" />
+        </StackPanel>
+
+        <Grid Grid.Row="1" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="160" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid>
+                <TextBox x:Name="SearchBox" Padding="9,6" TextChanged="Filter_Changed" VerticalContentAlignment="Center" />
+                <TextBlock x:Name="SearchPlaceholder" Style="{StaticResource PlaceholderTextStyle}"
+                           Text="{Binding [SearchPlaceholder], Source={x:Static loc:Loc.Instance}}" />
+            </Grid>
+            <ComboBox x:Name="CategoryFilter" Grid.Column="2" Padding="8,6" SelectionChanged="Filter_Changed">
+                <ComboBoxItem Tag="all" Content="{Binding [FilterAll], Source={x:Static loc:Loc.Instance}}" IsSelected="True" />
+                <ComboBoxItem Tag="model" Content="{Binding [FilterModel], Source={x:Static loc:Loc.Instance}}" />
+                <ComboBoxItem Tag="service" Content="{Binding [FilterService], Source={x:Static loc:Loc.Instance}}" />
+                <ComboBoxItem Tag="system" Content="{Binding [FilterSystem], Source={x:Static loc:Loc.Instance}}" />
+            </ComboBox>
+            <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="10,0,0,0">
+                <Button Style="{StaticResource SubtleBtnStyle}" Margin="0,0,6,0"
+                        Content="{Binding [Refresh], Source={x:Static loc:Loc.Instance}}" Click="Refresh_Click" />
+                <Button Style="{StaticResource SubtleBtnStyle}" Margin="0,0,6,0"
+                        Content="{Binding [ExportCsv], Source={x:Static loc:Loc.Instance}}" Click="ExportCsv_Click" />
+                <Button Style="{StaticResource SubtleBtnStyle}"
+                        Content="{Binding [OpenLogsFolder], Source={x:Static loc:Loc.Instance}}" Click="OpenFolder_Click" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Padding="0">
+            <DataGrid x:Name="LogsGrid"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal"
+                      HorizontalGridLinesBrush="{DynamicResource DividerBrush}"
+                      Background="Transparent"
+                      RowBackground="Transparent"
+                      AlternatingRowBackground="{DynamicResource SubtleFillBrush}"
+                      Foreground="{DynamicResource TextPrimaryBrush}"
+                      BorderThickness="0"
+                      SelectionChanged="LogsGrid_SelectionChanged">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{Binding [ColTime], Source={x:Static loc:Loc.Instance}}" Binding="{Binding TimeText}" Width="112" ElementStyle="{StaticResource GridCellTextStyle}" />
+                    <DataGridTextColumn Header="{Binding [ColCategory], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Category}" Width="80" ElementStyle="{StaticResource GridCellTextStyle}" />
+                    <DataGridTemplateColumn Header="{Binding [ColEvent], Source={x:Static loc:Loc.Instance}}" Width="200" MinWidth="110" SortMemberPath="EventType">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding EventType}" ToolTip="{Binding EventTip}"
+                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="4,3">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{Binding EventFg}" />
+                                            <Style.Triggers>
+                                                <!-- On a selected row use the cell's highlight text colour so it stays readable -->
+                                                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridCell}}" Value="True">
+                                                    <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridCell}}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="{Binding [ColEngine], Source={x:Static loc:Loc.Instance}}" Binding="{Binding EngineText}" Width="80" ElementStyle="{StaticResource GridCellTextStyle}" />
+                    <DataGridTextColumn Header="{Binding [ColModel], Source={x:Static loc:Loc.Instance}}" Binding="{Binding ModelText}" Width="200" MinWidth="90" ElementStyle="{StaticResource GridCellTextStyle}" />
+                    <DataGridTextColumn Header="{Binding [ColResidency], Source={x:Static loc:Loc.Instance}}" Binding="{Binding ResidencyText}" Width="95" ElementStyle="{StaticResource GridCellTextStyle}" />
+                    <DataGridTextColumn Header="{Binding [ColMemory], Source={x:Static loc:Loc.Instance}}" Binding="{Binding MemoryText}" Width="275" MinWidth="120" ElementStyle="{StaticResource GridCellTextStyle}" />
+                    <DataGridTextColumn Header="{Binding [ColDetails], Source={x:Static loc:Loc.Instance}}" Binding="{Binding Details}" Width="*" MinWidth="220" ElementStyle="{StaticResource GridCellTextStyle}" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <Border Grid.Row="3" Style="{StaticResource CardStyle}" Margin="0,10,0,0" Padding="12">
+            <TextBlock x:Name="DetailText" TextWrapping="Wrap" FontFamily="Consolas" FontSize="12" MinHeight="32"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+        </Border>
+    </Grid>
+</UserControl>

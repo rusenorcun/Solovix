@@ -1,0 +1,8 @@
+# Template: tools/winget/update-manifest.ps1 fills PackageVersion, InstallerUrl and InstallerSha256 for a release.
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.version.1.10.0.schema.json
+
+PackageIdentifier: rusenorcun.Solovix
+PackageVersion: 1.0.0
+DefaultLocale: en-US
+ManifestType: version
+ManifestVersion: 1.10.0

@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>solovix</AssemblyName>
+    <RootNamespace>Solovix.Cli</RootNamespace>
+    <ApplicationIcon>..\..\assets\icons\solovix.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Product>Solovix</Product>
+    <Company>rusenorcun</Company>
+    <Authors>rusenorcun</Authors>
+    <Description>Solovix command line and terminal UI</Description>
+    <!-- Published as NativeAOT (build.bat): starts without a JIT and uses far less memory per command.
+         `dotnet build`, `dotnet run` and the tests stay on JIT. -->
+    <PublishAot>true</PublishAot>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" Version="3.0.1" />
+    <PackageReference Include="Terminal.Gui" Version="2.6.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Solovix.Core\Solovix.Core.csproj" />
+    <!-- Built together so `solovix start` finds solovix-daemon.exe next to it in dev builds. Not when publishing:
+         build.bat publishes the daemon on its own, and the reference would leak its files into the single-file bundle. -->
+    <ProjectReference Include="..\Solovix.Daemon\Solovix.Daemon.csproj" ReferenceOutputAssembly="false" Condition="'$(_IsPublishing)' != 'true'" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\skills\solovix\SKILL.md" LogicalName="Solovix.Cli.SKILL.md" />
+  </ItemGroup>
+  <Target Name="CopyDaemonExe" AfterTargets="Build" Condition="'$(_IsPublishing)' != 'true'">
+    <ItemGroup>
+      <_DaemonFiles Include="..\Solovix.Daemon\bin\$(Configuration)\$(TargetFramework)\solovix-daemon.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_DaemonFiles)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

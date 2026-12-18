@@ -1,0 +1,30 @@
+# .NET
+bin/
+!assets/bin/
+obj/
+output/
+stage/
+.vs/
+*.user
+*.suo
+*.cache
+src/Solovix.Setup/payload.zip
+
+# IDE & OS
+.vscode/
+Thumbs.db
+.DS_Store
+
+# winget manifests generated for a release (tools/winget/update-manifest.ps1)
+packaging/winget/out/
+# downloaded build inputs (.NET runtime installer for the offline package)
+.cache/
+
+# Not part of the repository
+eski-py/
+docs/superpowers/
+docs/perf/
+.code-review-graph/
+.github/modernize/
+.claude/
+tools/perf/

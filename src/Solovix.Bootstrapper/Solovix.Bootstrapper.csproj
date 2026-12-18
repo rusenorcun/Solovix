@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Solovix-Setup.exe: a small NativeAOT launcher that needs no .NET. It checks for the .NET 11 Desktop Runtime,
+    installs it if needed (download from Microsoft, or the copy the offline package carries), then runs the WPF
+    wizard it carries. build.bat publishes it twice:
+      web     : -p:WizardExe=...                                   -> Solovix-Setup.exe
+      offline : -p:WizardExe=... -p:Offline=true -p:RuntimeInstaller=... -> Solovix-Setup-Offline.exe
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>Solovix.Bootstrapper</RootNamespace>
+    <AssemblyName>Solovix-Setup</AssemblyName>
+    <AssemblyName Condition="'$(Offline)' == 'true'">Solovix-Setup-Offline</AssemblyName>
+    <ApplicationIcon>..\..\assets\icons\solovix-setup.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.0.0</Version>
+    <Product>Solovix Setup</Product>
+    <Company>rusenorcun</Company>
+    <Description>Solovix Setup</Description>
+    <Authors>rusenorcun</Authors>
+
+    <PublishAot>true</PublishAot>
+    <SelfContained Condition="'$(_IsPublishing)' == 'true'">true</SelfContained>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <OptimizationPreference>Size</OptimizationPreference>
+    <StackTraceSupport>false</StackTraceSupport>
+    <EventSourceSupport>false</EventSourceSupport>
+    <DebugType Condition="'$(_IsPublishing)' == 'true'">none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="$(WizardExe)" LogicalName="wizard.exe" Condition="'$(WizardExe)' != '' and Exists('$(WizardExe)')" />
+    <EmbeddedResource Include="$(RuntimeInstaller)" LogicalName="runtime.exe" Condition="'$(Offline)' == 'true' and '$(RuntimeInstaller)' != '' and Exists('$(RuntimeInstaller)')" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Same argument grammar, runtime detection and ARP constants as the wizard (BCL-only files). -->
+    <Compile Include="..\Solovix.Core\Control\SetupArguments.cs" Link="Shared\SetupArguments.cs" />
+    <Compile Include="..\Solovix.Core\Control\DesktopRuntime.cs" Link="Shared\DesktopRuntime.cs" />
+    <Compile Include="..\Solovix.Core\Control\InstallSupport.cs" Link="Shared\InstallSupport.cs" />
+    <Compile Include="..\Solovix.Core\Control\Registration.cs" Link="Shared\Registration.cs" />
+  </ItemGroup>
+  <Target Name="RequireWizardOnPublish" BeforeTargets="Publish" Condition="'$(WizardExe)' == '' or !Exists('$(WizardExe)')">
+    <Error Text="Pass -p:WizardExe=path\to\Solovix-Setup-Wizard.exe (build.bat does)." />
+  </Target>
+  <Target Name="RequireRuntimeOnOfflinePublish" BeforeTargets="Publish" Condition="'$(Offline)' == 'true' and ('$(RuntimeInstaller)' == '' or !Exists('$(RuntimeInstaller)'))">
+    <Error Text="Offline: pass -p:RuntimeInstaller=path\to\windowsdesktop-runtime-11.x-win-x64.exe (build.bat does)." />
+  </Target>
+</Project>

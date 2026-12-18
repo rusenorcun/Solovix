@@ -1,0 +1,79 @@
+name: Bug Report / Hata Bildirimi
+description: Solovix'te karşılaştığınız bir hatayı bildirin / Report a bug or unexpected behavior in Solovix
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Lütfen aşağıdaki alanları mümkün olduğunca eksiksiz doldurun.
+        ⚠️ Paylaştığınız log veya ekran görüntülerinde kişisel dosya yolları, kullanıcı adları veya özel istem (prompt) içerikleri bulunmadığından emin olun.
+
+        Please fill in the details below.
+        ⚠️ Make sure any attached logs or screenshots do not contain personal file paths, usernames, or private prompt contents.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Sorun Özeti / Problem Summary
+      description: Ne olduğunu ve ne beklediğinizi kısaca açıklayın / Briefly describe what happened vs. what you expected.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Yeniden Üretme Adımları / Steps to Reproduce
+      description: Adım adım nasıl tekrarlandığını yazın / Step-by-step instructions to reproduce the issue.
+      placeholder: |
+        1. Solovix'i başlatın / Start Solovix
+        2. ...
+        3. Hata oluşuyor / Error occurs
+    validations:
+      required: true
+
+  - type: input
+    id: solovix-version
+    attributes:
+      label: Solovix Sürümü / Solovix Version
+      placeholder: "1.0.0 (Setup / Portable / Kaynaktan)"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Windows & .NET Sürümü / Windows & .NET Version
+      placeholder: "Windows 11 24H2 / .NET 11.0.101"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: engines
+    attributes:
+      label: Kullanılan Yerel Motorlar / Local Engines Involved
+      options:
+        - label: Ollama
+        - label: Strata
+        - label: LM Studio
+        - label: llama.cpp
+        - label: vLLM
+        - label: Diğer / Other OpenAI-compatible server
+
+  - type: dropdown
+    id: scheduling-mode
+    attributes:
+      label: Kuyruk ve Park Modu / Queue & Park Mode
+      options:
+        - Katı FIFO / Strict FIFO
+        - Yüklü Modele Öncelik / Loaded-Model Priority
+        - Motor Yakınlığı / Engine Affinity
+        - Küçük Model Öncelikli / Smallest Model First
+        - Diğer veya Bilinmiyor / Other or Unknown
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: İlgili Loglar (İsteğe Bağlı) / Relevant Logs (Optional)
+      description: "%APPDATA%\\Solovix\\logs\\ altında bulunan requests-*.jsonl veya lifecycle-*.jsonl dosyalarından anonimleştirilmiş ilgili satırları yapıştırabilirsiniz."
+      render: json

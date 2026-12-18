@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <!-- Profile-guided re-JIT buys a UI nothing but costs ~5 MB private, ~15 MB working set in the tray. -->
+    <TieredPGO>false</TieredPGO>
+    <ApplicationIcon>..\..\assets\icons\solovix.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.0.0</Version>
+    <AssemblyName>Solovix.App</AssemblyName>
+    <Product>Solovix</Product>
+    <Company>rusenorcun</Company>
+    <Description>Local LLM Router &amp; VRAM Coordinator for Windows 11</Description>
+    <Authors>rusenorcun</Authors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="..\..\assets\icons\solovix.ico" Link="Assets\solovix.ico" />
+    <Resource Include="..\..\assets\icons\solovix-tray-normal.ico" Link="Assets\solovix-tray-normal.ico" />
+    <Resource Include="..\..\assets\icons\solovix-tray-gaming.ico" Link="Assets\solovix-tray-gaming.ico" />
+    <Resource Include="..\..\assets\icons\solovix-tray-stopped.ico" Link="Assets\solovix-tray-stopped.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Solovix.Core\Solovix.Core.csproj" />
+    <!-- Built first so the app finds solovix.exe and solovix-daemon.exe in its bin\ folder (dev builds;
+         the installer lays out the published exes the same way). Not when publishing: build.bat publishes
+         the CLI on its own as NativeAOT, which a framework-dependent app cannot reference. -->
+    <ProjectReference Include="..\Solovix.Cli\Solovix.Cli.csproj" ReferenceOutputAssembly="false" Condition="'$(_IsPublishing)' != 'true'" />
+  </ItemGroup>
+  <Target Name="CopyTerminalToBin" AfterTargets="Build">
+    <ItemGroup>
+      <_TerminalFiles Include="..\Solovix.Cli\bin\$(Configuration)\$(TargetFramework)\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_TerminalFiles)" DestinationFiles="@(_TerminalFiles->'$(OutDir)bin\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <!-- The SDK also drops the referenced exes' launchers (without their dlls) next to the app: they would
+         be found first and exit at once, so only the complete copies in bin\ may stay. -->
+    <Delete Files="$(OutDir)solovix.exe;$(OutDir)solovix.deps.json;$(OutDir)solovix.runtimeconfig.json;$(OutDir)solovix-daemon.exe;$(OutDir)solovix-daemon.deps.json;$(OutDir)solovix-daemon.runtimeconfig.json" />
+  </Target>
+</Project>

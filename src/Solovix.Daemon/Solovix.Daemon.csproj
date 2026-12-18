@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>solovix-daemon</AssemblyName>
+    <RootNamespace>Solovix.Daemon</RootNamespace>
+    <ApplicationIcon>..\..\assets\icons\solovix.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Product>Solovix</Product>
+    <Company>rusenorcun</Company>
+    <Authors>rusenorcun</Authors>
+    <Description>Solovix background daemon (gateway, queue, control pipe)</Description>
+    <!-- Published as NativeAOT (build.bat): no JIT, about half the memory of the JIT build.
+         Needs the "Desktop development with C++" tools; `dotnet build` and the tests stay on JIT. -->
+    <PublishAot>true</PublishAot>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- A 2 MB gen0 budget (the default follows the CPU cache, tens of MB): the daemon allocates little
+         per request, so the heap stays small instead of growing to the budget between collections.
+         NativeAOT reads GC knobs from options embedded at compile time (same as DOTNET_GCgen0size). -->
+    <IlcArg Include="--runtimeopt:GCgen0size=0x200000" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Solovix.Core\Solovix.Core.csproj" />
+  </ItemGroup>
+</Project>

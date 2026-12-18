@@ -1,0 +1,141 @@
+<UserControl x:Class="Solovix.App.Views.ConnectionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:Solovix.App.Localization"
+             Foreground="{DynamicResource TextPrimaryBrush}">
+    <Grid Margin="24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{Binding [ConnTitle], Source={x:Static loc:Loc.Instance}}" FontSize="24" FontWeight="SemiBold" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="{Binding [ConnModel], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,0,8,0"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                <ComboBox x:Name="ModelBox" Width="260" Padding="8,6" Margin="0,0,8,0" SelectionChanged="ModelBox_SelectionChanged" />
+                <Button Style="{StaticResource SubtleBtnStyle}"
+                        Content="{Binding [Refresh], Source={x:Static loc:Loc.Instance}}" Click="Refresh_Click" />
+            </StackPanel>
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- Takeover / release all -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12" Padding="16,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding [TakeoverSectionTitle], Source={x:Static loc:Loc.Instance}}"
+                                       FontSize="14" FontWeight="SemiBold" />
+                            <TextBlock x:Name="TakeoverSummaryText" FontSize="12" Margin="0,2,12,0"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="TakeoverRetryBtn" Visibility="Collapsed" Style="{StaticResource SubtleBtnStyle}"
+                                    Margin="0,0,6,0" Click="TakeoverAll_Click"
+                                    Content="{Binding [TakeoverRetry], Source={x:Static loc:Loc.Instance}}" />
+                            <Button Style="{StaticResource PrimaryBtnStyle}" Margin="0,0,6,0" Click="TakeoverAll_Click"
+                                    Content="{Binding [TakeoverAllBtn], Source={x:Static loc:Loc.Instance}}" />
+                            <Button Style="{StaticResource SubtleBtnStyle}" Click="ReleaseAll_Click"
+                                    Content="{Binding [TakeoverReleaseAllBtn], Source={x:Static loc:Loc.Instance}}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Tools Solovix connects by editing their settings file -->
+                <ItemsControl x:Name="ToolsList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,8" Padding="16,12">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding File}" FontSize="11" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" ToolTip="{Binding File}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{Binding StateText}" Foreground="{Binding StateFg}" ToolTip="{Binding StateTip}"
+                                               VerticalAlignment="Center" Margin="12,0,16,0" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Style="{StaticResource PrimaryBtnStyle}" Margin="0,0,6,0" Tag="{Binding}" Click="Connect_Click"
+                                                Content="{Binding [ConnConnect], Source={x:Static loc:Loc.Instance}}" Visibility="{Binding ConnectVisibility}" />
+                                        <Button Style="{StaticResource SubtleBtnStyle}" Margin="0,0,6,0" Tag="{Binding}" Click="Disconnect_Click"
+                                                Content="{Binding [ConnDisconnect], Source={x:Static loc:Loc.Instance}}" Visibility="{Binding DisconnectVisibility}" />
+                                        <Button Style="{StaticResource SubtleBtnStyle}" Tag="{Binding}" Click="Reset_Click"
+                                                Content="{Binding [ConnReset], Source={x:Static loc:Loc.Instance}}" Visibility="{Binding ResetVisibility}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Tools connected by hand: the values to paste, then short steps per tool -->
+                <TextBlock Text="{Binding [ConnManualTitle], Source={x:Static loc:Loc.Instance}}" FontSize="18" FontWeight="SemiBold" Margin="0,16,0,10" />
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,8" Padding="16,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Base URL" VerticalAlignment="Center" Margin="0,0,12,6" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBox x:Name="UrlBox" Grid.Column="1" IsReadOnly="True" Padding="8,5" Margin="0,0,8,6" VerticalContentAlignment="Center" />
+                        <Button Grid.Column="2" Style="{StaticResource SubtleBtnStyle}" Margin="0,0,0,6" Tag="url" Click="Copy_Click"
+                                Content="{Binding [ConnCopy], Source={x:Static loc:Loc.Instance}}" />
+                        <TextBlock Grid.Row="1" Text="{Binding [ConnApiKey], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,0,12,6"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBox x:Name="KeyBox" Grid.Row="1" Grid.Column="1" IsReadOnly="True" Padding="8,5" Margin="0,0,8,6" VerticalContentAlignment="Center" />
+                        <Button Grid.Row="1" Grid.Column="2" Style="{StaticResource SubtleBtnStyle}" Margin="0,0,0,6" Tag="key" Click="Copy_Click"
+                                Content="{Binding [ConnCopy], Source={x:Static loc:Loc.Instance}}" />
+                        <TextBlock Grid.Row="2" Text="{Binding [ColModel], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" Margin="0,0,12,0"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBox x:Name="GuideModelBox" Grid.Row="2" Grid.Column="1" IsReadOnly="True" Padding="8,5" Margin="0,0,8,0" VerticalContentAlignment="Center" />
+                        <Button Grid.Row="2" Grid.Column="2" Style="{StaticResource SubtleBtnStyle}" Tag="model" Click="Copy_Click"
+                                Content="{Binding [ConnCopy], Source={x:Static loc:Loc.Instance}}" />
+                    </Grid>
+                </Border>
+                <ItemsControl x:Name="GuidesList">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="2" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource CardStyle}" Margin="0,0,8,8" Padding="16,12">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                    <TextBlock Text="{Binding Steps}" TextWrapping="Wrap" LineHeight="20" />
+                                    <TextBlock Text="{Binding Note}" TextWrapping="Wrap" Margin="0,6,0,0" FontSize="12"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" Visibility="{Binding NoteVisibility}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <TextBlock x:Name="StatusText" Grid.Row="2" Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+    </Grid>
+</UserControl>

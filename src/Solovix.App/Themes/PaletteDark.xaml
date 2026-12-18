@@ -1,0 +1,23 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="AppWindowBgBrush" Color="#FF18191D" />
+    <SolidColorBrush x:Key="SidebarBgBrush" Color="#551E2025" />
+    <!-- Content area; translucent so Mica shows through -->
+    <SolidColorBrush x:Key="ContentBgBrush" Color="#E018191D" />
+    <SolidColorBrush x:Key="CardBgBrush" Color="#E624262C" />
+    <SolidColorBrush x:Key="CardAltBgBrush" Color="#FF2B2E36" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#26FFFFFF" />
+    <SolidColorBrush x:Key="SubtleFillBrush" Color="#18FFFFFF" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFF5F7FA" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FFA6AEBB" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#FF4CC2FF" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#FF06131D" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="#FF4ADE80" />
+    <SolidColorBrush x:Key="SuccessBgBrush" Color="#244ADE80" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#FFFBBF24" />
+    <SolidColorBrush x:Key="WarningBgBrush" Color="#26FBBF24" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#FFF87171" />
+    <SolidColorBrush x:Key="DangerBgBrush" Color="#26F87171" />
+    <SolidColorBrush x:Key="InputBgBrush" Color="#FF1E2026" />
+    <SolidColorBrush x:Key="DividerBrush" Color="#1EFFFFFF" />
+</ResourceDictionary>

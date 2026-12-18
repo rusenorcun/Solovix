@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build & Test (.NET 11 / Release)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 11 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Print .NET SDK info
+        run: dotnet --info
+
+      - name: Restore dependencies
+        run: dotnet restore Solovix.sln
+
+      - name: Build solution (Release)
+        run: dotnet build Solovix.sln -c Release --no-restore
+
+      - name: Run tests (Release)
+        run: dotnet test Solovix.sln -c Release --no-build --verbosity normal

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <!-- Transparent-background Solovix 2-to-1 node diagram mark -->
+  <!-- Waiting red dashed connection (Node B -> Node C) -->
+  <path d="M 98 174 C 132 174 136 136 158 131"
+        stroke="#FF4D4F" stroke-width="10.5" stroke-linecap="round" stroke-dasharray="8.4 20" />
+
+  <!-- Active white flow connection (Node A -> Node C) -->
+  <path d="M 86 82 C 128 82 132 128 168 128"
+        stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="20" stroke-linecap="round" />
+  <path d="M 86 82 C 128 82 132 128 168 128"
+        stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" />
+
+  <!-- Node A (Top-Left, Active Source) -->
+  <circle cx="72" cy="82" r="25" fill="#FFFFFF" fill-opacity="0.17" />
+  <circle cx="72" cy="82" r="17" fill="#FFFFFF" />
+
+  <!-- Node B (Bottom-Left, Waiting Source) -->
+  <circle cx="72" cy="174" r="24" fill="#FF4D4F" fill-opacity="0.14" />
+  <circle cx="72" cy="174" r="14.5" fill="#141925" stroke="#FF4D4F" stroke-width="6" />
+  <circle cx="72" cy="174" r="5" fill="#FF4D4F" />
+
+  <!-- Node C (Center-Right, Converged Output / GPU Target) -->
+  <circle cx="186" cy="128" r="31" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2.5" />
+  <circle cx="186" cy="128" r="22" fill="#FFFFFF" />
+</svg>
