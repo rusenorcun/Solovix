@@ -219,7 +219,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["LogPreviewLbl"] = "İstek loglarına kısa prompt özeti yaz",
 
         ["SecAbout"] = "Hakkında",
-        ["AboutText"] = "Solovix v1.0.0\nLisans: Solovix Attribution License. Ticari olmayan kullanım serbest; kaynak kod ve ticari kullanım atıf vererek serbest.",
+        ["AboutText"] = "Solovix v1.0.1\nLisans: Solovix Attribution License. Ticari olmayan kullanım serbest; kaynak kod ve ticari kullanım atıf vererek serbest.",
 
         ["TrayOpen"] = "Solovix'i aç",
         ["TrayGamingMode"] = "Oyun modu",
@@ -571,7 +571,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["LogPreviewLbl"] = "Save a short prompt preview in request logs",
 
         ["SecAbout"] = "About",
-        ["AboutText"] = "Solovix v1.0.0\nLicense: Solovix Attribution License. Free for non-commercial use; source and commercial use free with attribution.",
+        ["AboutText"] = "Solovix v1.0.1\nLicense: Solovix Attribution License. Free for non-commercial use; source and commercial use free with attribution.",
 
         ["TrayOpen"] = "Open Solovix",
         ["TrayGamingMode"] = "Gaming mode",

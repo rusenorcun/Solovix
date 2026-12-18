@@ -8,7 +8,7 @@
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <ApplicationIcon>..\..\assets\icons\solovix-uninstall.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <AssemblyName>Solovix.Uninstall</AssemblyName>
     <Product>Solovix Uninstaller</Product>
     <Company>rusenorcun</Company>

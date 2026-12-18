@@ -7,7 +7,7 @@
     <AssemblyName>solovix</AssemblyName>
     <RootNamespace>Solovix.Cli</RootNamespace>
     <ApplicationIcon>..\..\assets\icons\solovix.ico</ApplicationIcon>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Product>Solovix</Product>
     <Company>rusenorcun</Company>
     <Authors>rusenorcun</Authors>

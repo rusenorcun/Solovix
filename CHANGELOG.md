@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-18
+
 ### Fixed
 - A request to an engine that Solovix starts on demand (such as a Strata preset) now frees VRAM before the engine starts. Before, Strata loaded its model while another engine still held the GPU, which made the switch several times slower. The same applies to `solovix load`.
 - When Ollama reports a loaded model as smaller than its file on disk (Ollama 0.40 shows gemma4:12b, 7.5 GB, as 1.5 GB), Solovix uses the file size. Loaded models, `solovix ps` and the Safe Parking check no longer count such a model as much smaller than it is.

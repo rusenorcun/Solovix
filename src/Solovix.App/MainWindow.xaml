@@ -83,7 +83,7 @@
                 </StackPanel>
 
                 <Border Grid.Row="2" Padding="14,10" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0">
-                    <TextBlock Text="v1.0.0" FontSize="11"
+                    <TextBlock Text="v1.0.1" FontSize="11"
                                Foreground="{DynamicResource TextSecondaryBrush}" />
                 </Border>
             </Grid>

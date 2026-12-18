@@ -36,7 +36,7 @@ body:
     id: solovix-version
     attributes:
       label: Solovix Sürümü / Solovix Version
-      placeholder: "1.0.0 (Setup / winget / npm / Portable / Kaynaktan-Source)"
+      placeholder: "1.0.1 (Setup / winget / npm / Portable / Kaynaktan-Source)"
     validations:
       required: true
 
