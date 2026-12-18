@@ -28,3 +28,6 @@ docs/perf/
 .github/modernize/
 .claude/
 tools/perf/
+
+# Launch drafts and demo recordings (not part of the repo)
+launch/

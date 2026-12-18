@@ -36,7 +36,7 @@ body:
     id: solovix-version
     attributes:
       label: Solovix Sürümü / Solovix Version
-      placeholder: "1.0.0 (Setup / Portable / Kaynaktan)"
+      placeholder: "1.0.0 (Setup / winget / npm / Portable / Kaynaktan-Source)"
     validations:
       required: true
 
@@ -70,6 +70,13 @@ body:
         - Motor Yakınlığı / Engine Affinity
         - Küçük Model Öncelikli / Smallest Model First
         - Diğer veya Bilinmiyor / Other or Unknown
+
+  - type: textarea
+    id: doctor
+    attributes:
+      label: solovix doctor --json
+      description: "`solovix doctor --json` çıktısını yapıştırın; dosya yollarındaki kullanıcı adını silebilirsiniz. / Paste the output of `solovix doctor --json`; you can remove your user name from paths."
+      render: json
 
   - type: textarea
     id: logs
